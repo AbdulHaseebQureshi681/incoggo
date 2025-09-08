@@ -15,7 +15,7 @@ const Navbar04Page = ({ isSticky = true }) => {
   return (
     <>
       {/* Conditional navbar positioning */}
-      <nav className={`${isSticky ? 'fixed top-6 inset-x-4 h-16' : 'relative mx-4 mt-6 mb-6 h-16 p-4'} bg-background/80 backdrop-blur-md border border-border max-w-[1200px] mx-auto rounded-full shadow-lg z-30`}>
+      <nav className={`${isSticky ? 'fixed top-4 left-4 right-4 h-16' : 'relative mx-4 mt-6 mb-6 h-16 p-4'} bg-background/80 backdrop-blur-md border border-border max-w-[1200px] mx-auto rounded-full shadow-lg z-30`}>
         <div className="h-full flex items-center justify-between mx-auto px-6 lg:px-8">
          <Logo />
           {/* Desktop Menu */}
@@ -53,7 +53,7 @@ const Navbar04Page = ({ isSticky = true }) => {
       
       {/* Only add spacer if navbar is sticky */}
       {isSticky && (
-        <div className="h-24"></div>
+        <div className="h-24 w-full"></div>
       )}
     </>
   );

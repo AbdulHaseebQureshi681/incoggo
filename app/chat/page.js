@@ -1,7 +1,7 @@
 "use client"
 import { User, Channel as StreamChannel } from 'stream-chat';
 import { useCreateChatClient, Chat, Channel, ChannelHeader, MessageInput, ChannelList, MessageList, Thread, Window, ChannelSearch, InfiniteScroll} from 'stream-chat-react';
-import { useState , useEffect } from 'react';
+import { useState , useEffect, useRef } from 'react';
 import 'stream-chat-react/dist/css/v2/index.css';
 import { useSession } from 'next-auth/react';
 import {StreamChat} from 'stream-chat';
@@ -26,6 +26,9 @@ export default function Page() {
     const [channel, setChannel] = useState(null);
     const [client, setClient] = useState(null);
     const [channels, setChannels] = useState([]); // Track all user channels
+    
+    // Use a ref to track connection state to prevent multiple connections
+    const connectionRef = useRef({ isConnecting: false, connectedUserId: null });
 
     // Manual client management with proper error handling
     useEffect(() => {
@@ -37,103 +40,166 @@ export default function Page() {
         return;
       }
 
-      // Check if client is already connected to the same user
-      if (client && client.user?.id === userId && client.wsConnection?.isConnected) {
-        console.log("Client already connected and active for user:", userId);
+      // Prevent multiple connections to the same user
+      if (connectionRef.current.isConnecting || connectionRef.current.connectedUserId === userId) {
+        console.log("Already connecting or connected to user:", userId);
         return;
       }
 
-      console.log("Creating new StreamChat client for user:", userId);
-      const newClient = StreamChat.getInstance(apiKey);
-      
-      // Disconnect any existing connection first
-      if (client) {
-        console.log("Disconnecting existing client");
-        client.disconnectUser().catch(console.error);
-        setClient(null);
-        setChannel(null);
+      // Check if we already have a connected client for this user
+      if (client && client.user?.id === userId) {
+        console.log("Client already connected for user:", userId);
+        connectionRef.current.connectedUserId = userId;
+        return;
       }
 
-      console.log("Connecting to StreamChat...");
-      newClient.connectUser(
-        { 
-          id: userId, 
-          name: userName,
-          role: 'admin' // Ensure admin role on client side too
-        },
-        userToken,
-      ).then(() => {
-        console.log("StreamChat client connected successfully for user:", userId);
-        setClient(newClient);
-        
-        // Load existing channels first, then create default if none exist
-        setTimeout(async () => {
-          try {
-            console.log("Querying for existing channels...");
+      let isMounted = true;
+      connectionRef.current.isConnecting = true;
+      
+      async function setupClient() {
+        try {
+          console.log("Setting up StreamChat client for user:", userId);
+          
+          // Try to reuse existing client instance if possible
+          let streamClient = client;
+          
+          // Only create new client if we don't have one or it's for a different user
+          if (!streamClient || streamClient.user?.id !== userId) {
+            console.log("Creating new StreamChat instance");
+            streamClient = StreamChat.getInstance(apiKey);
             
-            // Query for channels the user is a member of
-            const channelsResponse = await newClient.queryChannels({
-              members: { $in: [userId] }
-            }, { last_message_at: -1 }, { limit: 20 });
-            
-            console.log("Found existing channels:", channelsResponse.length);
-            console.log("Channel details:", channelsResponse.map(ch => ({ 
-              id: ch.id, 
-              type: ch.type, 
-              name: ch.data?.name,
-              members: ch.state.members 
-            })));
-            
-            // Store all channels
-            setChannels(channelsResponse);
-            
-            if (channelsResponse.length > 0) {
-              // User has existing channels, set the first one as active
-              const existingChannel = channelsResponse[0];
-              console.log("Setting existing channel as active:", existingChannel.id);
-              setChannel(existingChannel);
-            } else {
-              // No existing channels, create a default one
-              console.log("No existing channels found, creating default channel");
-              const channel = newClient.channel('team', "general-chat", {
-                image: 'https://getstream.io/random_png/?name=react',
-                name: 'General Chat',
-                members: [userId],
-              });
-
-              await channel.watch();
-              console.log("Default channel created and watched successfully");
-              setChannel(channel);
-              setChannels([channel]); // Add the new channel to the list
-            }
-          } catch (error) {
-            console.error("Error loading/creating channels:", error);
-            
-            // Fallback: try to create a simple channel
-            try {
-              const fallbackChannel = newClient.channel('messaging', "fallback-" + userId, {
-                name: 'Chat Room',
-                members: [userId],
-              });
-              
-              await fallbackChannel.watch();
-              console.log("Fallback channel created successfully");
-              setChannel(fallbackChannel);
-            } catch (fallbackError) {
-              console.error("Fallback channel creation failed:", fallbackError);
+            // Disconnect existing client if it's for a different user
+            if (client && client.user?.id !== userId) {
+              console.log("Disconnecting client for different user");
+              await client.disconnectUser().catch(console.error);
             }
           }
-        }, 100);
-        
-      }).catch(error => {
-        console.error("StreamChat client connection error for user:", userId, error);
-      });
+
+          // Only connect if not already connected to this user
+          if (!streamClient.user || streamClient.user.id !== userId) {
+            console.log("Connecting to StreamChat for user:", userId);
+            await streamClient.connectUser(
+              { 
+                id: userId, 
+                name: userName,
+                role: 'admin'
+              },
+              userToken,
+            );
+            console.log("StreamChat client connected successfully for user:", userId);
+          } else {
+            console.log("Client already connected to user:", userId);
+          }
+          
+          // Only proceed if component is still mounted
+          if (!isMounted) {
+            console.log("Component unmounted during connection");
+            connectionRef.current.isConnecting = false;
+            return;
+          }
+          
+          setClient(streamClient);
+          connectionRef.current.connectedUserId = userId;
+          connectionRef.current.isConnecting = false;
+          
+          // Wait for client to be fully ready
+          await new Promise(resolve => setTimeout(resolve, 500));
+          
+          // Double-check component is still mounted
+          if (!isMounted) {
+            console.log("Component unmounted after connection setup");
+            return;
+          }
+          
+          console.log("Querying for existing channels...");
+          
+          // Query for channels the user is a member of
+          const channelsResponse = await streamClient.queryChannels({
+            members: { $in: [userId] }
+          }, { last_message_at: -1 }, { limit: 20 });
+          
+          if (!isMounted) return;
+          
+          console.log("Found existing channels:", channelsResponse.length);
+          console.log("Channel details:", channelsResponse.map(ch => ({ 
+            id: ch.id, 
+            type: ch.type, 
+            name: ch.data?.name
+          })));
+          
+          setChannels(channelsResponse);
+          
+          if (channelsResponse.length > 0) {
+            const existingChannel = channelsResponse[0];
+            console.log("Setting existing channel as active:", existingChannel.id);
+            setChannel(existingChannel);
+          } else {
+            console.log("No existing channels found, creating default channel");
+            const defaultChannel = streamClient.channel('team', "general-chat", {
+              image: 'https://getstream.io/random_png/?name=react',
+              name: 'General Chat',
+              members: [userId],
+            });
+
+            await defaultChannel.watch();
+            
+            if (!isMounted) return;
+            
+            console.log("Default channel created successfully");
+            setChannel(defaultChannel);
+            setChannels([defaultChannel]);
+          }
+          
+        } catch (error) {
+          console.error("Error in setupClient:", error);
+          connectionRef.current.isConnecting = false;
+          
+          if (!isMounted) return;
+          
+          // Simple fallback
+          try {
+            console.log("Attempting simple fallback...");
+            const fallbackClient = StreamChat.getInstance(apiKey);
+            
+            if (!fallbackClient.user) {
+              await fallbackClient.connectUser({ id: userId, name: userName }, userToken);
+            }
+            
+            if (!isMounted) return;
+            
+            setClient(fallbackClient);
+            connectionRef.current.connectedUserId = userId;
+            
+            // Create a simple channel
+            const simpleChannel = fallbackClient.channel('messaging', `user-${userId}`, {
+              name: 'My Chat',
+              members: [userId],
+            });
+            
+            await simpleChannel.watch();
+            
+            if (!isMounted) return;
+            
+            console.log("Fallback setup completed");
+            setChannel(simpleChannel);
+            setChannels([simpleChannel]);
+          } catch (fallbackError) {
+            console.error("Fallback failed:", fallbackError);
+            connectionRef.current.isConnecting = false;
+          }
+        }
+      }
+
+      setupClient();
 
       return () => {
-        console.log("Cleanup: disconnecting client");
-        if (newClient && newClient.user) {
-          newClient.disconnectUser().catch(console.error);
+        console.log("Cleanup: component unmounting");
+        isMounted = false;
+        // Reset connection state when component unmounts
+        if (connectionRef.current.connectedUserId === userId) {
+          connectionRef.current.connectedUserId = null;
         }
+        connectionRef.current.isConnecting = false;
       };
     }, [apiKey, userToken, userId, userName, status]);
 
