@@ -24,25 +24,122 @@ export default function Page() {
     const userName = session?.user?.name || 'Anonymous';
     const userToken = session?.user?.streamChatToken;
     const [channel, setChannel] = useState(null);
+    const [client, setClient] = useState(null);
+    const [channels, setChannels] = useState([]); // Track all user channels
 
-    // Use the official hook instead of manual client management - only when all data is available
-    const clientConfig = apiKey && userId && userToken 
-      ? {
-          apiKey,
-          tokenOrProvider: userToken,
-          userData: { id: userId, name: userName },
+    // Manual client management with proper error handling
+    useEffect(() => {
+      console.log("Connection attempt - Status:", status, "API Key:", !!apiKey, "User Token:", !!userToken, "User ID:", !!userId);
+      
+      if (status !== "authenticated" || !apiKey || !userToken || !userId) {
+        if (status === "loading") return; // Do nothing while loading
+        console.log("Missing Stream Chat connection parameters:", { apiKey: !!apiKey, userToken: !!userToken, userId: !!userId, status });
+        return;
+      }
+
+      // Check if client is already connected to the same user
+      if (client && client.user?.id === userId && client.wsConnection?.isConnected) {
+        console.log("Client already connected and active for user:", userId);
+        return;
+      }
+
+      console.log("Creating new StreamChat client for user:", userId);
+      const newClient = StreamChat.getInstance(apiKey);
+      
+      // Disconnect any existing connection first
+      if (client) {
+        console.log("Disconnecting existing client");
+        client.disconnectUser().catch(console.error);
+        setClient(null);
+        setChannel(null);
+      }
+
+      console.log("Connecting to StreamChat...");
+      newClient.connectUser(
+        { 
+          id: userId, 
+          name: userName,
+          role: 'admin' // Ensure admin role on client side too
+        },
+        userToken,
+      ).then(() => {
+        console.log("StreamChat client connected successfully for user:", userId);
+        setClient(newClient);
+        
+        // Load existing channels first, then create default if none exist
+        setTimeout(async () => {
+          try {
+            console.log("Querying for existing channels...");
+            
+            // Query for channels the user is a member of
+            const channelsResponse = await newClient.queryChannels({
+              members: { $in: [userId] }
+            }, { last_message_at: -1 }, { limit: 20 });
+            
+            console.log("Found existing channels:", channelsResponse.length);
+            console.log("Channel details:", channelsResponse.map(ch => ({ 
+              id: ch.id, 
+              type: ch.type, 
+              name: ch.data?.name,
+              members: ch.state.members 
+            })));
+            
+            // Store all channels
+            setChannels(channelsResponse);
+            
+            if (channelsResponse.length > 0) {
+              // User has existing channels, set the first one as active
+              const existingChannel = channelsResponse[0];
+              console.log("Setting existing channel as active:", existingChannel.id);
+              setChannel(existingChannel);
+            } else {
+              // No existing channels, create a default one
+              console.log("No existing channels found, creating default channel");
+              const channel = newClient.channel('team', "general-chat", {
+                image: 'https://getstream.io/random_png/?name=react',
+                name: 'General Chat',
+                members: [userId],
+              });
+
+              await channel.watch();
+              console.log("Default channel created and watched successfully");
+              setChannel(channel);
+              setChannels([channel]); // Add the new channel to the list
+            }
+          } catch (error) {
+            console.error("Error loading/creating channels:", error);
+            
+            // Fallback: try to create a simple channel
+            try {
+              const fallbackChannel = newClient.channel('messaging', "fallback-" + userId, {
+                name: 'Chat Room',
+                members: [userId],
+              });
+              
+              await fallbackChannel.watch();
+              console.log("Fallback channel created successfully");
+              setChannel(fallbackChannel);
+            } catch (fallbackError) {
+              console.error("Fallback channel creation failed:", fallbackError);
+            }
+          }
+        }, 100);
+        
+      }).catch(error => {
+        console.error("StreamChat client connection error for user:", userId, error);
+      });
+
+      return () => {
+        console.log("Cleanup: disconnecting client");
+        if (newClient && newClient.user) {
+          newClient.disconnectUser().catch(console.error);
         }
-      : {
-          apiKey: '',
-          tokenOrProvider: '',
-          userData: { id: '', name: '' },
-        };
-    
-    const client = useCreateChatClient(clientConfig);
+      };
+    }, [apiKey, userToken, userId, userName, status]);
 
     const onAddChannel = async ()=>{
       const channelData = {
-        channelType: 'messaging',
+        channelType: 'team',
         channelId: 'new-channel-2id',
         channelName: 'ahhh88',
         members: [userId],
@@ -50,25 +147,6 @@ export default function Page() {
       };
       await createChannel(channelData);
     }
-    useEffect(() => {
-      if (!client || !userId) return;
-  
-      const channel = client.channel('messaging', "jkjk", {
-        image: 'https://getstream.io/random_png/?name=react',
-        name: 'Chat Room',
-        members: [userId], // Start with only current user
-      });
-  
-      setChannel(channel);
-      
-      // Watch the channel to ensure it's properly initialized
-      channel.watch().then(() => {
-        console.log("Channel watched successfully:", channel);
-        // After channel is created, add the second user
-      }).catch(error => {
-        console.error("Error watching channel:", error);
-      });
-    }, [client, userId]);
 
     // Close sidebar when clicking outside or pressing Escape
     useEffect(() => {
@@ -101,6 +179,7 @@ export default function Page() {
     const ChannelSort = { last_message_at: -1 };
     const ChannelFilters = {
       members: { $in: [userId] },
+      // Remove type filter to show all channel types
     };
     const ChannelOptions = {
       limit: 10,
@@ -166,7 +245,11 @@ export default function Page() {
         <div className={`str-chat__channel-list-wrapper fixed inset-y-0 left-0 z-50 w-64 transform transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : '-translate-x-full'} md:relative md:translate-x-0 md:z-auto md:w-auto`}>
 
         <div className="str-chat__channel-list">
+          {/* Show user's channels count and active channel info */}
+
+          
           <ChannelList 
+            key={`${channels.length}-${channel?.id}`} // Force re-render when channels change
             filters={ChannelFilters} 
             sort={ChannelSort} 
             options={ChannelOptions} 

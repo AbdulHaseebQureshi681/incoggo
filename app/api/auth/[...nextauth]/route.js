@@ -40,7 +40,7 @@ export const authOptions = {
           id: currentUser._id.toString(),
           name: currentUser.name || user.name || currentUser.username,
           image: currentUser.profileImage || providerImage,
-          role: 'user' // Explicitly set role
+          role: 'admin' // Use admin role for full permissions
         };
         
         // Upsert user in StreamChat to ensure they exist
