@@ -34,6 +34,18 @@ export const authOptions = {
           await currentUser.save()
         }
         const chatClient = StreamChat.getInstance(process.env.STREAM_KEY, process.env.STREAM_SECRET);
+        
+        // Create or update user in StreamChat
+        const streamUser = {
+          id: currentUser._id.toString(),
+          name: currentUser.name || user.name || currentUser.username,
+          image: currentUser.profileImage || providerImage,
+          role: 'user' // Explicitly set role
+        };
+        
+        // Upsert user in StreamChat to ensure they exist
+        await chatClient.upsertUser(streamUser);
+        
         const token = chatClient.createToken(currentUser._id.toString());
         user.streamChatToken = token;
         user._id = currentUser._id.toString();
