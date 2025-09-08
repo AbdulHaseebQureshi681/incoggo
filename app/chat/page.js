@@ -149,7 +149,7 @@ export default function Page() {
       };
   
     return <Chat client={client} theme='str-chat__theme-custom' >
-      <div className="str-chat__main-layout ">
+      <div className="str-chat__main-layout">
         <AddChannelForm 
           className={`${showAddChannelForm ? 'block' : 'hidden'}`} 
           onSubmit={onAddChannel}

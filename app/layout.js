@@ -2,7 +2,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Footer from "@/components/Footer";
 import SessionWrapper from "@/components/SessionWrapper";
-import Navbar04Page from "@/components/navbar-04/navbar-04";
+import ConditionalNavbar from "@/components/navbar-04/conditional-navbar";
 import { ThemeProvider } from "@/components/theme-provider";
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -30,7 +30,7 @@ export default function RootLayout({ children }) {
           disableTransitionOnChange
         >
           <SessionWrapper>
-             <Navbar04Page />
+             <ConditionalNavbar />
               <div className="flex-1 bg-gradient-to-br from-background via-muted/50 to-primary/10">
                 {children}
               </div>
