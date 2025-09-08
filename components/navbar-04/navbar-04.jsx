@@ -6,7 +6,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 
 const Navbar04Page = () => {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-[20vh] md:min-h-[10vh] bg-background">
       <nav
         className="fixed top-6 inset-x-4 h-16 bg-background/80 backdrop-blur-md border border-border max-w-(--breakpoint-xl) mx-auto rounded-full shadow-lg">
         <div className="h-full flex items-center justify-between mx-auto px-4">
