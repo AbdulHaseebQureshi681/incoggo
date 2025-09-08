@@ -24,6 +24,7 @@ export function ThemeToggle() {
 
   return (
     <Button
+      title="Toggle Theme"
       variant="outline"
       size="icon"
       onClick={toggleTheme}

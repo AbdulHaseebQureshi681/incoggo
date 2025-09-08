@@ -23,46 +23,33 @@ export default function Page() {
     const userId = session?.user?.id || session?.user?._id;
     const userName = session?.user?.name || 'Anonymous';
     const userToken = session?.user?.streamChatToken;
-  const [channel, setChannel] = useState(null);
+    const [channel, setChannel] = useState(null);
 
-  const [client, setClient] = useState(null);
-  const onAddChannel = async ()=>{
-    const channelData = {
-      channelType: 'messaging',
-      channelId: 'new-channel-2id',
-      channelName: 'ahhh88',
-      members: [userId],
-      channelData: {}
-    };
-    await createChannel(channelData);
-  }
-    useEffect(() => {
-      if (status !== "authenticated" || !apiKey || !userToken || !userId) {
-        if (status === "loading") return; // Do nothing while loading
-        console.error("Missing Stream Chat connection parameters for user:", userId, { apiKey, userToken, userId, status });
-        return;
-      }
-  
-      const newClient = StreamChat.getInstance(apiKey);
-  
-      newClient.connectUser(
-        { id: userId, name: userName },
-        userToken,
-      ).then(() => {
-        setClient(newClient);
-        console.log("StreamChat client connected successfully for user:", userId);
-      }).catch(error => {
-        console.error("StreamChat client connection error for user:", userId, error);
-      });
-  
-      return () => {
-        if (newClient) {
-          newClient.disconnectUser();
+    // Use the official hook instead of manual client management - only when all data is available
+    const clientConfig = apiKey && userId && userToken 
+      ? {
+          apiKey,
+          tokenOrProvider: userToken,
+          userData: { id: userId, name: userName },
         }
-      };
-    }, [apiKey, userToken, userId, userName, status]);
-  
+      : {
+          apiKey: '',
+          tokenOrProvider: '',
+          userData: { id: '', name: '' },
+        };
+    
+    const client = useCreateChatClient(clientConfig);
 
+    const onAddChannel = async ()=>{
+      const channelData = {
+        channelType: 'messaging',
+        channelId: 'new-channel-2id',
+        channelName: 'ahhh88',
+        members: [userId],
+        channelData: {}
+      };
+      await createChannel(channelData);
+    }
     useEffect(() => {
       if (!client || !userId) return;
   
@@ -97,6 +84,18 @@ export default function Page() {
       }
     }, [isOpen]);
   
+    if (status === "loading") {
+      return <div>Loading session...</div>;
+    }
+
+    if (status === "unauthenticated") {
+      return <div>Please sign in to access chat.</div>;
+    }
+
+    if (!userId || !userToken || !apiKey) {
+      return <div>Loading chat configuration...</div>;
+    }
+
     if (!client || !channel) return <div>Loading chat...</div>;
   
     const ChannelSort = { last_message_at: -1 };
