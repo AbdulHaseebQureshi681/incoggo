@@ -4,6 +4,7 @@ import Footer from "@/components/Footer";
 import SessionWrapper from "@/components/SessionWrapper";
 import ConditionalNavbar from "@/components/navbar-04/conditional-navbar";
 import { ThemeProvider } from "@/components/theme-provider";
+import Footer05Page from "@/components/footer-05/footer-05";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -34,7 +35,7 @@ export default function RootLayout({ children }) {
               <div className="flex-1 bg-gradient-to-br from-background via-muted/50 to-primary/10">
                 {children}
               </div>
-              <Footer />
+              <Footer05Page />
           </SessionWrapper>
         </ThemeProvider>
       </body>
