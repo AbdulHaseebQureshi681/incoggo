@@ -1,24 +1,36 @@
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+"use client";
+
+import { ArrowRight, ArrowUpRight ,BotMessageSquare , LogIn } from "lucide-react";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-
+import dynamic from 'next/dynamic';
+import Link from "next/link";
+const Typewriter = dynamic(() => import('typewriter-effect'), {
+  ssr: false,
+});
 const Hero1 = ({
-  badge = "✨ Your Website Builder",
-  heading = "Blocks Built With Shadcn & Tailwind",
-  description = "Finely crafted components built with React, Tailwind and Shadcn UI. Developers can copy and paste these blocks directly into their project.",
-
+  badge = "✨ Air University's Exclusive Platform",
+  heading = "Incoggo: Where You Can…",
   buttons = {
     primary: {
-      text: "Discover all components",
-      url: "https://www.shadcnblocks.com",
+      text: "Sign in with your campus account",
+      url: "/login",
     },
     secondary: {
-      text: "View on GitHub",
-      url: "https://www.shadcnblocks.com",
+      text: "Start Anonymous Chatting",
+      url: "/chat",
     },
   },
-
+  changingText = [
+    "Chat Anonymously...",
+    "Connect Exclusively with Air University Student Email For Now...",
+    "Post Without Judgment...",
+    "Connect With Your Batch...",
+    "Share Freely...",
+    "Stay Campus-Exclusive...",
+    "Join the Buzz...",
+  ],
   image = {
     src: "./logo.png",
     alt: "Hero section demo image showing interface components",
@@ -39,22 +51,33 @@ const Hero1 = ({
             <h1 className="my-6 text-pretty text-4xl font-bold lg:text-6xl">
               {heading}
             </h1>
-            <p className="text-muted-foreground mb-8 max-w-xl lg:text-xl">
-              {description}
-            </p>
+            <div className="text-muted-foreground mb-8 max-w-xl lg:text-2xl">
+              <Typewriter
+                options={{
+                  strings: changingText,
+                  autoStart: true,
+                  loop: true,
+                }}
+              />
+            </div>
             <div
               className="flex w-full flex-col justify-center gap-2 sm:flex-row lg:justify-start">
               {buttons.primary && (
                 <Button asChild className="w-full sm:w-auto">
-                  <a href={buttons.primary.url}>{buttons.primary.text}</a>
+
+                  <Link href={buttons.primary.url}>{buttons.primary.text}
+                  
+                  <LogIn className="size-4" />
+                  </Link>
+                
                 </Button>
               )}
               {buttons.secondary && (
                 <Button asChild variant="outline" className="w-full sm:w-auto">
-                  <a href={buttons.secondary.url}>
+                  <Link href={buttons.secondary.url}>
                     {buttons.secondary.text}
-                    <ArrowRight className="size-4" />
-                  </a>
+                    <BotMessageSquare className="size-4" />
+                  </Link>
                 </Button>
               )}
             </div>

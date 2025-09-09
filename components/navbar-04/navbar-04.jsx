@@ -16,18 +16,18 @@ const Navbar04Page = ({ isSticky = true }) => {
     <>
       {/* Conditional navbar positioning */}
       <nav className={`${isSticky ? 'fixed top-4 left-4 right-4 h-16' : 'relative mx-4 mt-6 mb-6 h-16 p-4'} bg-background/80 backdrop-blur-md border border-border max-w-[1200px] mx-auto rounded-full shadow-lg z-30`}>
-        <div className="h-full flex items-center justify-between mx-auto px-6 lg:px-8">
+        <div className="h-full flex items-center justify-between mx-auto px-3 sm:px-6 lg:px-8">
          <Logo />
           {/* Desktop Menu */}
           <NavMenu className="hidden md:block" />
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1 sm:gap-3">
             <ThemeToggle />
-            {session?.user ? (<div className="flex items-center gap-2">
+            {session?.user ? (<div className="flex items-center gap-1 sm:gap-2">
               <Button className={"cursor-pointer"} title="LogOut" variant="outline" onClick={() => signOut()}>
                 <LogOut strokeWidth={2.25} />
               </Button>
-              <Avatar title="Profile" className="h-12 w-12">
+              <Avatar title="Profile" className="h-10 w-10 sm:h-12 sm:w-12">
                 <Link href={`/${session.user.username}`}>
                   <AvatarImage src={session.user.image} alt={session.user.name} />
                   <AvatarFallback>{session.user.name?.charAt(0).toUpperCase()}</AvatarFallback>
