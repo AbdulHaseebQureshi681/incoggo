@@ -32,7 +32,7 @@ export default function RootLayout({ children }) {
         >
           <SessionWrapper>
              <ConditionalNavbar />
-              <div className="flex-1 bg-gradient-to-br from-background via-muted/50 to-primary/10">
+              <div className="flex-1 from-background via-muted/50 to-primary/10">
                 {children}
               </div>
               <Footer05Page />
