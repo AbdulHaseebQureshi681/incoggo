@@ -29,7 +29,7 @@ export const NavMenu = (props) => (
       </NavigationMenuItem>
       <NavigationMenuItem className="data-[orientation=vertical]:w-full">
         <NavigationMenuLink asChild>
-          <Link className="flex items-center data-[orientation=vertical]:w-full data-[orientation=vertical]:h-12 data-[orientation=vertical]:px-4 data-[orientation=vertical]:rounded-lg data-[orientation=vertical]:hover:bg-accent data-[orientation=vertical]:transition-colors data-[orientation=vertical]:gap-4" href="/">
+          <Link className="flex items-center data-[orientation=vertical]:w-full data-[orientation=vertical]:h-12 data-[orientation=vertical]:px-4 data-[orientation=vertical]:rounded-lg data-[orientation=vertical]:hover:bg-accent data-[orientation=vertical]:transition-colors data-[orientation=vertical]:gap-4" href="/about">
            <Info strokeWidth={2.25} className="data-[orientation=vertical]:w-5 data-[orientation=vertical]:h-5 data-[orientation=vertical]:flex-shrink-0"/>
             <span className="text-[0.8rem] font-medium data-[orientation=vertical]:text-sm data-[orientation=vertical]:font-medium">ABOUT</span>
           </Link>
