@@ -38,8 +38,8 @@ export default function AboutIncoggo() {
   ]
 
   return (
-    <section className="py-16">
-      <div className="container mx-auto px-6">
+    <section className="py-16 overflow-x-hidden">
+      <div className="container mx-auto px-6 max-w-full">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-16">
             <div className="flex items-center justify-center space-x-3 mb-6 scale-200">
@@ -75,9 +75,9 @@ export default function AboutIncoggo() {
 
           <div className="mb-12">
             <h3 className="text-3xl font-bold text-center mb-8">Why Choose INCOGGO?</h3>
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
               {features.map((feature, index) => (
-                <Card key={index} className="h-full">
+                <Card key={index} className="h-full min-w-0">
                   <CardHeader>
                     <CardTitle className="text-lg flex items-center space-x-2">
                       <div className="w-6 h-6 rounded-full flex items-center justify-center">
@@ -101,8 +101,8 @@ export default function AboutIncoggo() {
               <CardTitle className="text-2xl">How It Works</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
-              <div className="grid md:grid-cols-3 gap-6">
-                <div className="text-center">
+              <div className="grid md:grid-cols-3 gap-6 w-full">
+                <div className="text-center min-w-0">
                   <div className="w-12 h-12 bg-black dark:bg-white rounded-full flex items-center justify-center mx-auto mb-4">
                     <span className="font-bold text-white dark:text-black">1</span>
                   </div>
@@ -111,7 +111,7 @@ export default function AboutIncoggo() {
                     Sign up with your Air University credentials to join the exclusive community.
                   </p>
                 </div>
-                <div className="text-center">
+                <div className="text-center min-w-0">
                   <div className="w-12 h-12 bg-black dark:bg-white rounded-full flex items-center justify-center mx-auto mb-4">
                     <span className="font-bold text-white dark:text-black">2</span>
                   </div>
@@ -120,7 +120,7 @@ export default function AboutIncoggo() {
                     Set up your anonymous identity and start exploring the platform safely.
                   </p>
                 </div>
-                <div className="text-center">
+                <div className="text-center min-w-0">
                   <div className="w-12 h-12 bg-black dark:bg-white rounded-full flex items-center justify-center mx-auto mb-4">
                     <span className="font-bold text-white dark:text-black">3</span>
                   </div>
@@ -139,8 +139,8 @@ export default function AboutIncoggo() {
               <p className="text-muted-foreground mt-2">Your identity stays protected while you connect authentically with your campus community. Built with student privacy and safety as our top priorities.</p>
             </CardHeader>
             <CardContent>
-              <div className="grid md:grid-cols-2 gap-8">
-                <div>
+              <div className="grid md:grid-cols-2 gap-8 w-full">
+                <div className="min-w-0">
                   <h4 className="font-semibold mb-3 text-foreground">Your Privacy Matters</h4>
                   <ul className="space-y-2 text-muted-foreground">
                     <li className="flex items-start space-x-2">
@@ -162,7 +162,7 @@ export default function AboutIncoggo() {
                     </p>
                   </div>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h4 className="text-foreground font-semibold mb-3">Safe Community</h4>
                   <ul className="space-y-2 text-muted-foreground">
                     <li className="flex items-start space-x-2">
