@@ -64,7 +64,6 @@ export const useAuthStore = create((set) => ({
   uploadPost: async(data) => {
     try {
       const formData = new FormData();
-      formData.append('title', data.title);
       formData.append('content', data.content);
       const imageFile = data?.image?.[0] ?? data?.image; // support FileList or File
       if (imageFile) {
@@ -72,12 +71,21 @@ export const useAuthStore = create((set) => ({
       }
       formData.append('user', data.user);
 
+      console.log("Store sending:", { 
+        content: data.content, 
+        hasImage: !!imageFile, 
+        user: data.user 
+      }); // Debug log
+
       const response = await axios.post(`${API_URL}/api/uploadpost`, formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
       set({ post: response.data.post, error: null });
+      return response.data; // Return the response so the component can use it
     } catch (error) {
+      console.error("Store upload error:", error);
       set({ error: error?.response?.data?.error || error.message });
+      throw error; // Re-throw so the component can catch it
     }
   },
   getPosts: async(username) => {

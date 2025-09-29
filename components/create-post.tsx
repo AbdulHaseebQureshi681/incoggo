@@ -7,36 +7,99 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Textarea } from "@/components/ui/textarea"
 import { Separator } from "@/components/ui/separator"
 import { ImageIcon, SmileIcon, MapPinIcon, UsersIcon, VideoIcon, CalendarIcon } from "lucide-react"
+import { useSession } from "next-auth/react"
+import { useForm } from "react-hook-form"
+import { toast } from "react-hot-toast";
+import { Toaster } from "react-hot-toast";
+import { useAuthStore } from "@/store/dashboardHandler";
 
 export function CreatePost() {
-  const [postText, setPostText] = useState("")
   const [isExpanded, setIsExpanded] = useState(false)
+  const [filePreview, setFilePreview] = useState<string | null>(null);
+    const { data: session } = useSession();
+    const { register, handleSubmit, formState: { errors }, reset, watch } = useForm({
+      defaultValues: {
+        content: '',
+        file: null,
+      }
+    });
+    const { uploadPost } = useAuthStore();
+    const watchedContent = watch("content");
+    
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            setFilePreview(e.target?.result as string);
+          };
+          reader.readAsDataURL(file);
+        }
+    };
+    
+    const onSubmit = async (data: any) => {
+        const { content, file } = data;
+        console.log("Form data:", data); // Debug log
+        console.log("Session:", session); // Debug log
+        console.log("File:", file); // Debug log
+        
+        const user = (session?.user as any)?._id || (session?.user as any)?.id; // Try both _id and id
+        
+        // Validation
+        if (!content?.trim()) {
+            toast.error("Please write some content");
+            return;
+        }
+        
+        if (!user) {
+            toast.error("User not found. Please log in again.");
+            return;
+        }
 
-  const handlePost = () => {
-    if (postText.trim()) {
-      console.log("Posting:", postText)
-      setPostText("")
-      setIsExpanded(false)
+        try {
+            // Use a default title if empty, or make it optional in the API
+            const postData = {
+               
+                content,
+                image: file, // Don't use [0] - let the store handle it
+                user
+            };
+            
+            console.log("Sending post data:", postData); // Debug log
+            
+            const result = await uploadPost(postData);
+            console.log("Upload result:", result); // Debug log
+            
+            reset();
+            toast.success("Post uploaded successfully");
+            setFilePreview(null);
+            setIsExpanded(false);
+        } catch (error) {
+            console.error("Upload error:", error);
+            toast.error("Failed to upload post. Please try again.");
+        }
     }
-  }
-
+    
   return (
     <div className="w-full max-w-2xl mx-auto">
       <Card className="border-border/50 bg-card/50 backdrop-blur-sm shadow-lg hover:shadow-xl transition-all duration-300">
         <CardContent className="p-6">
           <div className="flex items-start gap-4">
             <Avatar className="w-12 h-12 ring-2 ring-primary/20 ring-offset-2 ring-offset-background">
-              <AvatarImage src="/diverse-user-avatars.png" alt="User" />
+              {session?.user?.image ? (
+                <AvatarImage src={session.user.image} alt={session.user.name || "User"} />
+              ) : (
+                <AvatarImage src="/diverse-user-avatars.png" alt="User" />
+              )}
               <AvatarFallback className="bg-gradient-to-br from-primary to-primary/80 text-primary-foreground font-bold text-lg">
-                JD
+                {session?.user?.name ? session.user.name.charAt(0) : "U"}
               </AvatarFallback>
             </Avatar>
 
             <div className="flex-1 space-y-4">
               <Textarea
                 placeholder="What's happening?"
-                value={postText}
-                onChange={(e) => setPostText(e.target.value)}
+                {...register("content")}
                 onFocus={() => setIsExpanded(true)}
                 className="min-h-[80px] resize-none border-0 p-4 text-lg placeholder:text-muted-foreground/70 focus-visible:ring-0 bg-muted/30 rounded-xl hover:bg-muted/50 transition-colors duration-200"
                 style={{ boxShadow: "none" }}
@@ -53,58 +116,64 @@ export function CreatePost() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="h-12 flex-col gap-1 hover:bg-primary/10 hover:text-primary transition-all duration-200 group"
+                          className="h-12 flex-col gap-1 hover:bg-primary/10 hover:text-primary transition-all duration-200 group relative"
                         >
                           <ImageIcon className="h-5 w-5 group-hover:scale-110 transition-transform" />
                           <span className="text-xs">Photo</span>
+                          <input 
+                            type="file" 
+                            accept="image/*" 
+                            className="absolute inset-0 opacity-0 cursor-pointer"
+                            {...register("file", { onChange: handleFileChange })}
+                          />
                         </Button>
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="h-12 flex-col gap-1 hover:bg-chart-2/10 hover:text-chart-2 transition-all duration-200 group"
+                          className="h-12 flex-col gap-1 hover:bg-chart-2/10 hover:text-chart-2 transition-all duration-200 group relative"
                         >
                           <VideoIcon className="h-5 w-5 group-hover:scale-110 transition-transform" />
                           <span className="text-xs">Video</span>
+                          <input 
+                            type="file" 
+                            accept="video/*" 
+                            className="absolute inset-0 opacity-0 cursor-pointer"
+                          />
                         </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-12 flex-col gap-1 hover:bg-chart-3/10 hover:text-chart-3 transition-all duration-200 group"
-                        >
-                          <SmileIcon className="h-5 w-5 group-hover:scale-110 transition-transform" />
-                          <span className="text-xs">Feeling</span>
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-12 flex-col gap-1 hover:bg-chart-4/10 hover:text-chart-4 transition-all duration-200 group"
-                        >
-                          <UsersIcon className="h-5 w-5 group-hover:scale-110 transition-transform" />
-                          <span className="text-xs">Tag</span>
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-12 flex-col gap-1 hover:bg-chart-5/10 hover:text-chart-5 transition-all duration-200 group"
-                        >
-                          <MapPinIcon className="h-5 w-5 group-hover:scale-110 transition-transform" />
-                          <span className="text-xs">Location</span>
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-12 flex-col gap-1 hover:bg-destructive/10 hover:text-destructive transition-all duration-200 group"
-                        >
-                          <CalendarIcon className="h-5 w-5 group-hover:scale-110 transition-transform" />
-                          <span className="text-xs">Event</span>
-                        </Button>
+                      
+                        
+                       
+                       
                       </div>
                     </CardContent>
                   </Card>
 
+                  {filePreview && (
+                    <Card className="border-border/30 bg-muted/20">
+                      <CardContent className="p-4">
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="text-sm font-semibold text-foreground/90">Preview</span>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setFilePreview(null)}
+                            className="h-6 w-6 p-0 hover:bg-destructive/10 hover:text-destructive"
+                          >
+                            ×
+                          </Button>
+                        </div>
+                        <img 
+                          src={filePreview} 
+                          alt="Preview" 
+                          className="max-h-48 w-full object-cover rounded-lg"
+                        />
+                      </CardContent>
+                    </Card>
+                  )}
+
                   <Button
-                    onClick={handlePost}
-                    disabled={!postText.trim()}
+                    onClick={handleSubmit(onSubmit)}
+                    disabled={!watchedContent?.trim()}
                     className="w-full h-12 bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 text-primary-foreground font-semibold text-base shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Share Post
@@ -112,10 +181,10 @@ export function CreatePost() {
                 </div>
               )}
 
-              {!isExpanded && postText && (
+              {!isExpanded && watchedContent && (
                 <Button
-                  onClick={handlePost}
-                  className="bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 text-primary-foreground font-semibold px-8 h-10 shadow-md hover:shadow-lg transition-all duration-300"
+                    onClick={handleSubmit(onSubmit)}
+                    className="bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 text-primary-foreground font-semibold px-8 h-10 shadow-md hover:shadow-lg transition-all duration-300"
                 >
                   Share
                 </Button>
@@ -126,7 +195,7 @@ export function CreatePost() {
           {!isExpanded && (
             <>
               <Separator className="my-4 bg-border/50" />
-              <div className="grid grid-cols-2 gap-2">
+              <div className="flex items-center justify-around text-sm text-foreground/70">
                 <Button
                   variant="ghost"
                   className="flex items-center justify-center gap-3 py-3 hover:bg-primary/5 hover:text-primary transition-all duration-200 group"
@@ -135,19 +204,13 @@ export function CreatePost() {
                   <ImageIcon className="h-5 w-5 text-primary group-hover:scale-110 transition-transform" />
                   <span className="font-medium">Photo/Video</span>
                 </Button>
-                <Button
-                  variant="ghost"
-                  className="flex items-center justify-center gap-3 py-3 hover:bg-chart-3/5 hover:text-chart-3 transition-all duration-200 group"
-                  onClick={() => setIsExpanded(true)}
-                >
-                  <SmileIcon className="h-5 w-5 text-chart-3 group-hover:scale-110 transition-transform" />
-                  <span className="font-medium">Feeling/Activity</span>
-                </Button>
+              
               </div>
             </>
           )}
         </CardContent>
       </Card>
+      <Toaster />
     </div>
   )
 }
