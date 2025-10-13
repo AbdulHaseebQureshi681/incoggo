@@ -66,8 +66,22 @@ export const useAuthStore = create((set) => ({
       const formData = new FormData();
       formData.append('content', data.content);
       const imageFile = data?.image?.[0] ?? data?.image; // support FileList or File
+      const videoFile = data?.video?.[0] ?? data?.video; // support FileList or File
+      
+      // Debug logging
+      console.log("📤 Upload post data:", { 
+        hasImage: !!imageFile, 
+        hasVideo: !!videoFile,
+        imageName: imageFile?.name, 
+        videoName: videoFile?.name,
+        mediaType: data?.mediaType 
+      });
+      
       if (imageFile) {
         formData.append('image', imageFile);
+      }
+      if (videoFile) {
+        formData.append('video', videoFile);
       }
       formData.append('user', data.user);
 

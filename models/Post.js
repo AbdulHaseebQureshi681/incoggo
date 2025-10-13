@@ -19,7 +19,10 @@ const PostSchema = new mongoose.Schema({
     comments: {
         type: Array,
         default: []
-    }
+    },
+    video: {
+        type: String,
+        default: null}
 }, {
     timestamps: true
 })

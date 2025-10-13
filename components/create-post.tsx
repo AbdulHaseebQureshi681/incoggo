@@ -16,11 +16,14 @@ import { useAuthStore } from "@/store/dashboardHandler";
 export function CreatePost() {
   const [isExpanded, setIsExpanded] = useState(false)
   const [filePreview, setFilePreview] = useState<string | null>(null);
+  const [videoPreview, setVideoPreview] = useState<string | null>(null);
+  const [mediaType, setMediaType] = useState<'image' | 'video' | null>(null);
     const { data: session } = useSession();
     const { register, handleSubmit, formState: { errors }, reset, watch } = useForm({
       defaultValues: {
         content: '',
         file: null,
+        video: null,
       }
     });
     const { uploadPost } = useAuthStore();
@@ -28,20 +31,34 @@ export function CreatePost() {
     
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
-        if (file) {
-          const reader = new FileReader();
-          reader.onload = (e) => {
-            setFilePreview(e.target?.result as string);
-          };
-          reader.readAsDataURL(file);
-        }
+        if (!file) return;
+        
+        const isVideo = file.type.startsWith('video/');
+        const isImage = file.type.startsWith('image/');
+        
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const result = e.target?.result as string;
+            if (isVideo) {
+                setVideoPreview(result);
+                setFilePreview(null);
+                setMediaType('video');
+            } else if (isImage) {
+                setFilePreview(result);
+                setVideoPreview(null);
+                setMediaType('image');
+            }
+        };
+        reader.readAsDataURL(file);
     };
     
     const onSubmit = async (data: any) => {
-        const { content, file } = data;
+        const { content, file, video } = data;
         console.log("Form data:", data); // Debug log
         console.log("Session:", session); // Debug log
         console.log("File:", file); // Debug log
+        console.log("Video:", video); // Debug log
+        console.log("Media type:", mediaType); // Debug log
         
         const user = (session?.user as any)?._id || (session?.user as any)?.id; // Try both _id and id
         
@@ -57,11 +74,12 @@ export function CreatePost() {
         }
 
         try {
-            // Use a default title if empty, or make it optional in the API
+            // Send separate image and video fields
             const postData = {
-               
                 content,
-                image: file, // Don't use [0] - let the store handle it
+                image: file || null,      // Send image file if exists
+                video: video || null,      // Send video file if exists
+                mediaType: mediaType,      // 'image' or 'video'
                 user
             };
             
@@ -73,6 +91,8 @@ export function CreatePost() {
             reset();
             toast.success("Post uploaded successfully");
             setFilePreview(null);
+            setVideoPreview(null);
+            setMediaType(null);
             setIsExpanded(false);
         } catch (error) {
             console.error("Upload error:", error);
@@ -81,9 +101,9 @@ export function CreatePost() {
     }
     
   return (
-    <div className="w-full max-w-2xl mx-auto">
+    <div className="w-full max-w-xl mx-auto">
       <Card className="border-border/50 bg-card/50 backdrop-blur-sm shadow-lg hover:shadow-xl transition-all duration-300">
-        <CardContent className="p-6">
+        <CardContent className="px-6">
           <div className="flex items-start gap-4">
             <Avatar className="w-12 h-12 ring-2 ring-primary/20 ring-offset-2 ring-offset-background">
               {session?.user?.image ? (
@@ -138,6 +158,7 @@ export function CreatePost() {
                             type="file" 
                             accept="video/*" 
                             className="absolute inset-0 opacity-0 cursor-pointer"
+                            {...register("video", { onChange: handleFileChange })}
                           />
                         </Button>
                       
@@ -148,25 +169,39 @@ export function CreatePost() {
                     </CardContent>
                   </Card>
 
-                  {filePreview && (
+                  {(filePreview || videoPreview) && (
                     <Card className="border-border/30 bg-muted/20">
                       <CardContent className="p-4">
                         <div className="flex items-center justify-between mb-2">
-                          <span className="text-sm font-semibold text-foreground/90">Preview</span>
+                          <span className="text-sm font-semibold text-foreground/90">
+                            {mediaType === 'video' ? 'Video Preview' : 'Image Preview'}
+                          </span>
                           <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => setFilePreview(null)}
+                            onClick={() => {
+                              setFilePreview(null);
+                              setVideoPreview(null);
+                              setMediaType(null);
+                            }}
                             className="h-6 w-6 p-0 hover:bg-destructive/10 hover:text-destructive"
                           >
                             ×
                           </Button>
                         </div>
-                        <img 
-                          src={filePreview} 
-                          alt="Preview" 
-                          className="max-h-48 w-full object-cover rounded-lg"
-                        />
+                        {mediaType === 'video' && videoPreview ? (
+                          <video 
+                            src={videoPreview} 
+                            controls
+                            className="max-h-48 w-full rounded-lg"
+                          />
+                        ) : (
+                          <img 
+                            src={filePreview || ''} 
+                            alt="Preview" 
+                            className="max-h-48 w-full object-cover rounded-lg"
+                          />
+                        )}
                       </CardContent>
                     </Card>
                   )}

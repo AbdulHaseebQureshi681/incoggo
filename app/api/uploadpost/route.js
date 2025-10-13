@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import connectDb from "@/db/connectDb";
 import Post from "@/models/Post";
 import { validateAndReencodeImage, uploadToImgBB } from "@/utils/imageuploading";
+import AWS from 'aws-sdk';
+import { putObject } from "@/utils/putobject";
 export const POST = async (req) => {
     try {
         console.log("=== UPLOAD POST API CALLED ===");
@@ -15,6 +17,7 @@ export const POST = async (req) => {
         
         const content = form.get('content') || undefined;
         const image = form.get('image') || undefined;
+        const video = form.get('video') || undefined;
         const user = form.get('user') || undefined;
         
         console.log("API received:", { 
@@ -31,27 +34,41 @@ export const POST = async (req) => {
         
         console.log("✅ Validation passed");
 
-        // Handle optional image uploads
+        // Handle optional image/video uploads
         let profileImageUrl = null;
+        let videoUrl = null;
         const profileFile = form.get('image');
+        const videoFile = form.get('video');
 
         try {
+            // Handle image upload
             if (profileFile && typeof profileFile === 'object' && profileFile.size > 0) {
-             
+                console.log("📸 Uploading image...");
                 const processed = await validateAndReencodeImage(profileFile, profileFile.name || 'post-image');
                 profileImageUrl = await uploadToImgBB(processed, profileFile.name || 'post-image');
-                ;
+                console.log("✅ Image uploaded:", profileImageUrl);
             } 
+            
+            // Handle video upload
+            if (videoFile && typeof videoFile === 'object' && videoFile.size > 0) {
+                console.log("🎥 Uploading video...");
+                const videoFileName = `${Date.now()}-${videoFile.name}`;
+                const uploadResult = await putObject(videoFile, 'videos');
+                videoUrl = uploadResult.url; // Extract URL from returned object
+                console.log("✅ Video uploaded:", videoUrl);
+            }
         } catch (e) {
-            console.error('❌ Image upload failed:', e.message);
-            // Don't fail the whole post if image upload fails
+            console.error('❌ Media upload failed:', e.message);
+            // Don't fail the whole post if media upload fails
         }
 
         const obj = {
             content,
             image: profileImageUrl,
-            user
+            user,
+            video: videoUrl
         }
+
         
         console.log("📝 Creating post with:", obj);
         const post = await Post.create(obj);
