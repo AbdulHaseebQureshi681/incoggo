@@ -40,20 +40,24 @@ const PostPage = () => {
         <div className="bg-gray-800 rounded-xl overflow-hidden shadow-lg border border-gray-700 transition-all duration-300 hover:shadow-xl">
           {/* Post Image */}
           <div className="relative w-full h-96 sm:h-[500px] bg-gray-700 overflow-hidden">
-            <Image 
-              src={post?.image || "/pfp.jpg"} 
-              alt={post?.title || "Post image"} 
-              fill
-              className="object-cover"
-              priority
-            />
+            {post?.image && (
+              <Image 
+                src={post?.image || "/pfp.jpg"} 
+                alt={post?.title || "Post image"} 
+                fill
+                className="object-cover"
+              />
+            )}
+            {post?.video && (
+              <video src={post?.video} className="w-full h-auto object-cover" controls />
+            )}
           </div>
 
           {/* Post Content */}
           <div className="p-6">
             {/* Title and Date */}
             <div className="mb-4">
-              <h1 className="text-2xl sm:text-3xl font-bold text-white mb-1">{post?.title || 'Untitled Post'}</h1>
+              <h4 className="text-2xl sm:text-3xl font-bold text-white mb-1">{post?.content || ''}</h4>
               <div className="text-sm text-gray-400">
                 {post?.createdAt ? (
                   <time dateTime={new Date(post.createdAt).toISOString()}>
@@ -69,10 +73,6 @@ const PostPage = () => {
               </div>
             </div>
 
-            {/* Post Content */}
-            <div className="prose prose-invert max-w-none mb-6 text-gray-300">
-              <p className="whitespace-pre-line">{post?.content || 'No content available.'}</p>
-            </div>
 
             {/* Action Buttons */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center pt-4 border-t border-gray-700">

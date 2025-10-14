@@ -8,7 +8,8 @@ const PostTemplate = ({post}) => {
     <div className="items overflow-hidden w-full max-w-[650px] rounded-lg border border-gray-700 bg-gray-800 ">
 
     <div className="img w-full ">
-      <Image src={post.image} alt="" width={650} height={650} className="w-full h-auto object-cover" />
+      {post.image && <Image src={post.image} alt="" width={650} height={650} className="w-full h-auto object-cover" />}
+      {post.video && <video src={post.video} alt="" className="w-full h-auto object-cover" />}
     </div>
     <div className="p-6 flex flex-col">
       

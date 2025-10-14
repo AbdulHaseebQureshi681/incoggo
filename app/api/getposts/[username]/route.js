@@ -32,6 +32,7 @@ export async function GET(_req, { params }) {
         title: 1,
         content: 1,
         image: 1,
+        video: 1,
         user: 1,
         likes: 1,
         comments: 1,
