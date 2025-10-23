@@ -53,10 +53,11 @@ export function PostFeed() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-8 mx-25">
       {/* Refresh Button */}
+
+  <h2 className="text-white text-4xl font-semibold text-center mt-15">Feed</h2>
       <div className="flex justify-between items-center">
-        <h2 className="text-white text-xl font-semibold">Feed</h2>
         <motion.button
           whileTap={{ scale: 0.95 }}
           onClick={refresh}
@@ -80,6 +81,8 @@ export function PostFeed() {
         <>
           {posts.map((post, index) => (
             <motion.div
+            className='my-8'
+
               key={post._id}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -91,12 +94,14 @@ export function PostFeed() {
                   handle: post.userDetails?.username || post.user?.username || 'unknown',
                   avatar: post.userDetails?.image || post.user?.image
                 }}
+                postId={post._id}
                 content={post.content || ''}
                 image={post.image}
                 video={post.video}
                 timestamp={new Date(post.createdAt).toLocaleDateString()}
                 initialLikes={post.likes?.length || 0}
                 initialComments={post.comments?.length || 0}
+                likedBy={post.likes || []}
               />
             </motion.div>
           ))}
