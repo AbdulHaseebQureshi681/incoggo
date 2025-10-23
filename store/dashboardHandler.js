@@ -14,6 +14,9 @@ export const useAuthStore = create((set) => ({
   alreadyLiked: false,
   comment: null,
   updatedUser: null,
+  wasLiked: false,
+  justUnliked: false,
+
   updateUser: async(email) => {
     try {
       if (!email) throw new Error('Email is required');
@@ -122,6 +125,19 @@ export const useAuthStore = create((set) => ({
     try {
       const response = await axios.post(`${API_URL}/api/getpost/${postid}/incrementlike`, { session });
       set({ post: response.data.post, error: null, alreadyLiked: response.data.alreadyLiked });
+    } catch (error) {
+      set({ error: error?.response?.data?.error || error.message });
+    }
+  },
+  decrementLike: async(postid, session) => {
+    try {
+      const response = await axios.post(`${API_URL}/api/getpost/${postid}/decrementlike`, { session });
+      set({ 
+        post: response.data.post, 
+        error: null, 
+        wasLiked: response.data.wasLiked, 
+        justUnliked: response.data.justUnliked 
+      });
     } catch (error) {
       set({ error: error?.response?.data?.error || error.message });
     }

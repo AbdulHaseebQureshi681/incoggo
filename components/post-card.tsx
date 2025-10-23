@@ -1,12 +1,12 @@
 "use client"
-import { useEffect, useState } from "react"
+import { use, useEffect, useState } from "react"
 import { Heart, MessageCircle, Share2 } from "lucide-react"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
 import { useSession } from "next-auth/react"
 import { useAuthStore } from "@/store/dashboardHandler"
-
+import { useCommentsStore } from "@/store/commentsHandler"
 interface PostCardProps {
   author: {
     name: string
@@ -35,12 +35,19 @@ export function PostCard({
   likedBy = []
 }: PostCardProps) {
   const { data: session } = useSession()
-  const { incrementLike } = useAuthStore()
+  const { incrementLike, decrementLike } = useAuthStore()
+  const { getCommentsLength, commentsLengthByPostId } = useCommentsStore()
+  // Get comment count for THIS specific post from the map
+  const comments = commentsLengthByPostId[postId] ?? initialComments
+  // const { getComments , comments } = useCommentsStore()
   
   const [likes, setLikes] = useState(initialLikes)
   const [isLiked, setIsLiked] = useState(false)
   const [isLiking, setIsLiking] = useState(false)
-  const [comments] = useState(initialComments)
+  
+  useEffect(() => {
+    getCommentsLength(postId)
+  }, [postId])
 
   // Check if current user has already liked this post
   useEffect(() => {
@@ -66,13 +73,19 @@ export function PostCard({
       setIsLiked(newIsLiked)
       setLikes(newIsLiked ? likes + 1 : likes - 1)
 
-      // Call API
-      await incrementLike(postId, session)
+      // Call appropriate API based on current like status
+      if (isLiked) {
+        // User is unliking the post
+        await decrementLike(postId, session)
+      } else {
+        // User is liking the post
+        await incrementLike(postId, session)
+      }
     } catch (error) {
       // Revert on error
       setIsLiked(isLiked)
       setLikes(likes)
-      console.error('Failed to like post:', error)
+      console.error('Failed to toggle like:', error)
     } finally {
       setIsLiking(false)
     }

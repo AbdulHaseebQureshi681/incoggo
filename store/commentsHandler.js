@@ -10,8 +10,24 @@ export const useCommentsStore = create((set) => ({
   error: null,
   comment: null,
   comments:[],
+  commentsLengthByPostId: {}, // Map of postId -> count
   finalComments:[],
 
+  getCommentsLength: async(postid) => {
+    try {
+      const response = await axios.get(`${API_URL}/api/comments/${postid}/getCommentsLength`);
+      // Store count keyed by postId instead of overwriting single value
+      set((state) => ({ 
+        commentsLengthByPostId: {
+          ...state.commentsLengthByPostId,
+          [postid]: response.data.commentsLength
+        },
+        error: null 
+      }));
+    } catch (error) {
+      set({ error: error?.response?.data?.error || error.message });
+    }
+  },
   getComments: async(postid) => {
     try {
       const response = await axios.get(`${API_URL}/api/comments/${postid}`);
