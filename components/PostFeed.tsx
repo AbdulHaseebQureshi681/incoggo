@@ -81,6 +81,7 @@ export function PostFeed() {
         <>
           {posts.map((post, index) => (
             <motion.div
+            
             className='my-8'
 
               key={post._id}
@@ -89,6 +90,7 @@ export function PostFeed() {
               transition={{ delay: index * 0.05 }}
             >
               <PostCard
+                
                 author={{
                   name: post.userDetails?.name || post.user?.name || 'Anonymous',
                   handle: post.userDetails?.username || post.user?.username || 'unknown',

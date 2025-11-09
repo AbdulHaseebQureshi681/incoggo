@@ -6,10 +6,15 @@ import { useAuthStore } from '@/store/dashboardHandler'
 import { useParams } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 import dynamic from 'next/dynamic'
+import { useCommentsStore } from "@/store/commentsHandler"
+import { get } from 'mongoose'
 const CommentTemp = dynamic(() => import('@/components/CommentTemp'), { ssr: false })
 const PostPage = () => {
-    const {post, error, alreadyLiked} = useAuthStore()
-    const {postid} = useParams()
+  const {getCommentsLength,  commentsLengthByPostId } = useCommentsStore()
+    
+  const {post, error, alreadyLiked} = useAuthStore()
+  const {postid} = useParams()
+  const comments = commentsLengthByPostId[postid] 
     const {data: session} = useSession()
 
     const {getPost, incrementLike} = useAuthStore()
@@ -17,41 +22,44 @@ const PostPage = () => {
     useEffect(() => {
       if (postid) {
         const decoded = decodeURIComponent(postid)
-       
+        getCommentsLength(postid)
         getPost(decoded)
       }
 
     }, [postid, getPost])
   return (
-    <div className="min-h-screen bg-gray-900 text-gray-100 py-8">
+    <div className="min-h-screenpy-8">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Back Button */}
+        
         <button 
           onClick={() => window.history.back()} 
-          className="mb-6 flex items-center text-blue-400 hover:text-blue-300 transition-colors"
+          className="mb-6 flex items-centertransition-colors"
         >
           <svg className="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
           </svg>
-          Back to feed
+          Back
         </button>
 
         {/* Post Card */}
-        <div className="bg-gray-800 rounded-xl overflow-hidden shadow-lg border border-gray-700 transition-all duration-300 hover:shadow-xl">
+        <div className="rounded-xl overflow-hidden shadow-lg border border-gray-700 transition-all duration-300 hover:shadow-xl">
           {/* Post Image */}
-          <div className="relative w-full h-96 sm:h-[500px] bg-gray-700 overflow-hidden">
             {post?.image && (
+          <div className="relative w-full h-96 sm:h-[500px]overflow-hidden">
               <Image 
                 src={post?.image || "/pfp.jpg"} 
                 alt={post?.title || "Post image"} 
                 fill
                 className="object-cover"
               />
+            </div>
             )}
             {post?.video && (
+              <div className="relative w-full sm:h-[500px]overflow-hidden">
               <video src={post?.video} className="w-full h-auto object-cover" controls />
+            </div>
             )}
-          </div>
 
           {/* Post Content */}
           <div className="p-6">
@@ -112,12 +120,12 @@ const PostPage = () => {
                   aria-label="Add a comment"
                 >
                   <FaComment />
-                  <span>{post?.comments?.length || 0} Comments</span>
+                  <span>{comments}</span>
                 </button>
               </div>
 
               {/* Share Button */}
-              <button 
+              {/* <button 
                 onClick={() => {
                   if (navigator.share) {
                     navigator.share({
@@ -136,7 +144,7 @@ const PostPage = () => {
               >
                 <FaShare />
                 <span>Share</span>
-              </button>
+              </button> */}
             </div>
           </div>
         </div>
@@ -144,7 +152,7 @@ const PostPage = () => {
         {/* Comments Section */}
         <div className="mt-12">
           <h2 className="text-2xl font-bold mb-6 text-white">
-            Comments {post?.comments?.length ? `(${post.comments.length})` : ''}
+            
           </h2>
           <CommentTemp />
         </div>

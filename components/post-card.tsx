@@ -7,6 +7,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
 import { useSession } from "next-auth/react"
 import { useAuthStore } from "@/store/dashboardHandler"
 import { useCommentsStore } from "@/store/commentsHandler"
+import { useRouter } from "next/navigation"
 interface PostCardProps {
   author: {
     name: string
@@ -91,8 +92,11 @@ export function PostCard({
     }
   }
 
+  const router = useRouter()
   const handlePostClick = () => {
-    window.location.href = `/posts/${postId}`
+    router.push(`/posts/${postId}`)
+
+    
   }
 
   return (
@@ -163,21 +167,21 @@ export function PostCard({
           variant="ghost"
           size="sm"
           onClick={handlePostClick}
-          className="flex items-center gap-2 text-slate-400 hover:text-slate-100 hover:bg-slate-800"
+          className="  text-slate-400 hover:text-slate-100 hover:bg-slate-800"
         >
           <MessageCircle className="h-5 w-5" />
           <span className="text-xs font-medium">{comments}</span>
         </Button>
 
         {/* Share Button */}
-        <Button
+        {/* <Button
           variant="ghost"
           size="sm"
           className="flex items-center gap-2 text-slate-400 hover:text-slate-100 hover:bg-slate-800"
         >
           <Share2 className="h-5 w-5" />
           <span className="text-xs font-medium">Share</span>
-        </Button>
+        </Button> */}
       </div>
     </Card>
   )
