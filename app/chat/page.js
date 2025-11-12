@@ -11,6 +11,7 @@ import { useChannelsStore } from "@/store/channels"
 import { Button } from '@/components/ui/button';
 import AddChannelForm from '@/components/AddChannelForm';
 import {Menu, X} from 'lucide-react';
+import NavbarChat from '@/components/NavbarChat';
 // your Stream app information
 
 export default function Page() {
@@ -292,7 +293,11 @@ export default function Page() {
         }
       };
   
-    return <Chat client={client} theme='str-chat__theme-custom' >
+    return(
+
+      <>
+    <NavbarChat />
+    <Chat client={client} theme='str-chat__theme-custom' >
       <div className="str-chat__main-layout">
         <AddChannelForm 
           className={`${showAddChannelForm ? 'block' : 'hidden'}`} 
@@ -361,5 +366,7 @@ export default function Page() {
         </Channel>
          </div>
  
-      </Chat>;
+      </Chat>
+              </>
+            )
       }

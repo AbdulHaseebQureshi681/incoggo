@@ -5,6 +5,7 @@ import SessionWrapper from "@/components/SessionWrapper";
 import ConditionalNavbar from "@/components/navbar-04/conditional-navbar";
 import { ThemeProvider } from "@/components/theme-provider";
 import Footer05Page from "@/components/footer-05/footer-05";
+import LayoutClientWrapper from "@/components/LayoutClientWrapper";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -30,12 +31,14 @@ export default function RootLayout({ children }) {
           enableSystem
           disableTransitionOnChange
         >
-          <SessionWrapper>
-             <ConditionalNavbar />
+            <SessionWrapper>
+            <LayoutClientWrapper>
               <div className="flex-1 from-background via-muted/50 to-primary/10">
                 {children}
               </div>
-              <Footer05Page />
+      
+              
+            </LayoutClientWrapper>
           </SessionWrapper>
         </ThemeProvider>
       </body>

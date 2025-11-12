@@ -1,7 +1,8 @@
 "use client"
 import React, { useEffect } from 'react'
 import Image from 'next/image'
-import { FaHeart, FaComment, FaShare } from 'react-icons/fa'
+import { Heart, MessageCircle, Share2 } from "lucide-react"
+import { FaHeart} from 'react-icons/fa'
 import { useAuthStore } from '@/store/dashboardHandler'
 import { useParams } from 'next/navigation'
 import { useSession } from 'next-auth/react'
@@ -101,7 +102,7 @@ const PostPage = () => {
                       }`}
                       aria-label={isLiked ? 'Unlike this post' : 'Like this post'}
                     >
-                      <FaHeart className={isLiked ? 'fill-current' : ''} />
+                      <Heart className={isLiked ? 'fill-current' : ''} />
                       <span>{post?.likes?.length || 0}</span>
                     </button>
                   );
@@ -119,7 +120,7 @@ const PostPage = () => {
                   className="flex items-center space-x-2 px-4 py-2 text-gray-400 hover:bg-gray-700/50 hover:text-gray-200 rounded-lg transition-colors"
                   aria-label="Add a comment"
                 >
-                  <FaComment />
+                  <MessageCircle />
                   <span>{comments}</span>
                 </button>
               </div>
@@ -151,9 +152,6 @@ const PostPage = () => {
 
         {/* Comments Section */}
         <div className="mt-12">
-          <h2 className="text-2xl font-bold mb-6 text-white">
-            
-          </h2>
           <CommentTemp />
         </div>
       </div>

@@ -12,8 +12,9 @@ import { Home , Contact , BotMessageSquare , Info} from "lucide-react";
 
 export const NavMenu = (props) => {
   const pathname = usePathname();
-  
+  const isChatPage = pathname === '/chat';
   const isActive = (path) => {
+    
     if (path === '/') {
       return pathname === '/';
     }
@@ -36,7 +37,7 @@ export const NavMenu = (props) => {
           <NavigationMenuLink asChild>
             <Link className={getActiveClasses('/')} href="/">
               <Home strokeWidth={2.25} className="data-[orientation=vertical]:w-5 data-[orientation=vertical]:h-5 data-[orientation=vertical]:flex-shrink-0"/>
-              <span className="text-[0.8rem] font-medium data-[orientation=vertical]:text-sm data-[orientation=vertical]:font-medium">HOME</span>
+            {!isChatPage && <span className="text-[0.8rem] font-medium data-[orientation=vertical]:text-sm data-[orientation=vertical]:font-medium">HOME</span>}
             </Link>
           </NavigationMenuLink>
         </NavigationMenuItem>
@@ -44,7 +45,7 @@ export const NavMenu = (props) => {
           <NavigationMenuLink asChild>
            <Link className={getActiveClasses('/chat')} href="/chat/">
              <BotMessageSquare strokeWidth={2.25} className="data-[orientation=vertical]:w-5 data-[orientation=vertical]:h-5 data-[orientation=vertical]:flex-shrink-0"/>
-              <span className="text-[0.8rem] font-medium data-[orientation=vertical]:text-sm data-[orientation=vertical]:font-medium">CHAT</span>
+              {!isChatPage && <span className="text-[0.8rem] font-medium data-[orientation=vertical]:text-sm data-[orientation=vertical]:font-medium">CHAT</span>}
             </Link>
           </NavigationMenuLink>
         </NavigationMenuItem>
@@ -52,7 +53,7 @@ export const NavMenu = (props) => {
           <NavigationMenuLink asChild>
             <Link className={getActiveClasses('/about')} href="/about">
              <Info strokeWidth={2.25} className="data-[orientation=vertical]:w-5 data-[orientation=vertical]:h-5 data-[orientation=vertical]:flex-shrink-0"/>
-              <span className="text-[0.8rem] font-medium data-[orientation=vertical]:text-sm data-[orientation=vertical]:font-medium">ABOUT</span>
+             {!isChatPage && <span className="text-[0.8rem] font-medium data-[orientation=vertical]:text-sm data-[orientation=vertical]:font-medium">ABOUT</span>}
             </Link>
           </NavigationMenuLink>
         </NavigationMenuItem>
@@ -60,7 +61,7 @@ export const NavMenu = (props) => {
           <NavigationMenuLink asChild>
            <Link className={getActiveClasses('/contact')} href="/contact">
               <Contact strokeWidth={2.25} className="data-[orientation=vertical]:w-5 data-[orientation=vertical]:h-5 data-[orientation=vertical]:flex-shrink-0"/>
-              <span className="text-[0.8rem] font-medium data-[orientation=vertical]:text-sm data-[orientation=vertical]:font-medium">CONTACT</span>
+              {!isChatPage && <span className="text-[0.8rem] font-medium data-[orientation=vertical]:text-sm data-[orientation=vertical]:font-medium">CONTACT</span>}
             </Link>
           </NavigationMenuLink>
         </NavigationMenuItem>

@@ -4,10 +4,13 @@ import { CommentSection } from 'react-comments-section'
 import 'react-comments-section/dist/index.css';
 import { useSession } from 'next-auth/react'
 import { useCommentsStore } from '@/store/commentsHandler'
-import {useParams} from 'next/navigation'
+import { useParams } from 'next/navigation'
+import { useTheme } from 'next-themes'
+
 export default function Comments() {
   const { uploadComment , getComments , comments , finalComments , deleteComment , editComment , error } = useCommentsStore();
   const { data: session, status } = useSession();
+  const { theme } = useTheme();
   const user = session?.user;
   const {postid} = useParams();
 
@@ -115,7 +118,7 @@ const onDeleteAction = async(data) => {
           flexDirection: 'column',
           gap: '1rem',
           padding: '1.5rem',
-          backgroundColor: '#1f2937',
+          backgroundColor: '#0000',
           borderRadius: '0.75rem',
           border: '1px solid #374151',
           marginBottom: '2rem',
@@ -246,7 +249,7 @@ const onDeleteAction = async(data) => {
         }}
         // Comment Text
         commentTextStyle={{
-          color: '#e5e7eb',
+          color: theme === 'dark' ? '#e2e8f0' : '#334155',
           fontSize: '0.95rem',
           lineHeight: '1.6',
           marginTop: '0.5rem',
@@ -255,12 +258,12 @@ const onDeleteAction = async(data) => {
         }}
         // Header (Title)
         titleStyle={{
-          color: '#f9fafb',
+          color: theme === 'dark' ? '#f1f5f9' : '#1e293b',
           fontSize: '1.5rem',
           fontWeight: '600',
           marginBottom: '1.5rem',
           paddingBottom: '0.5rem',
-          borderBottom: '1px solid #374151'
+         
         }}
         // Reply/Edit/Delete Buttons
         replyInputStyle={{
@@ -308,7 +311,7 @@ const onDeleteAction = async(data) => {
         }}
         // Username
         usernameStyle={{
-          color: '#f3f4f6',
+          color: theme === 'dark' ? '#f1f5f9' : '#1e293b',
           fontWeight: '600',
           fontSize: '0.95rem',
           marginLeft: '0.5rem',
@@ -325,7 +328,7 @@ const onDeleteAction = async(data) => {
         onDeleteAction={onDeleteAction}
         // No comments message
         customNoComment={() => (
-          <div className="text-center py-8 text-gray-400">
+          <div className={`text-center py-8 ${theme === 'dark' ? 'text-slate-400' : 'text-slate-600'}`}>
             No comments yet. Be the first to comment!
           </div>
         )}

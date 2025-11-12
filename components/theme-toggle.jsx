@@ -4,11 +4,12 @@ import * as React from "react"
 import { Moon, Sun } from "lucide-react"
 import { useTheme } from "next-themes"
 import { Button } from "@/components/ui/button"
-
+import { usePathname } from "next/navigation";
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme()
   const [mounted, setMounted] = React.useState(false)
-
+  const pathname = usePathname();
+  const isChatPage = pathname === '/chat';  
   // useEffect only runs on the client, so now we can safely show the UI
   React.useEffect(() => {
     setMounted(true)
@@ -26,7 +27,7 @@ export function ThemeToggle() {
     <Button
       title="Toggle Theme"
       variant="outline"
-      size="icon"
+      size={isChatPage ? "sm" : "icon"}
       onClick={toggleTheme}
       className="rounded-full"
     >
