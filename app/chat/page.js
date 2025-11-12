@@ -339,7 +339,7 @@ export default function Page() {
             }}
             />
           {/* Add Channel button positioned after the channel list */}
-          <div className="p-3 border-t border-gray-900  sticky bottom-0">
+          <div className="p-3 border-t border-gray-9g00  sticky bottom-0">
             <Button 
               onClick={() => setShowAddChannelForm(true)}
               className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition-colors text-sm"
