@@ -5,6 +5,7 @@ import { useSession } from 'next-auth/react'
 import { Input } from '@/components/ui/input'
 import { Label } from "@/components/ui/label"
 import { Button } from '@/components/ui/button'
+import { useTheme } from 'next-themes'
 
 import {
     Command,
@@ -16,6 +17,7 @@ import {
 import { useChannelsStore } from '@/store/channels'
 
 const AddChannelForm = ({className, onClose}) => {
+  const { theme } = useTheme();
   const { data: session } = useSession()
   const { users, getAllUsers, createChannel, error } = useChannelsStore()
   const { register, handleSubmit, reset, formState: { errors } } = useForm()
@@ -115,10 +117,10 @@ const fetchUsers = async () => {
       onClick={handleBackdropClick}
     >
       <div className="w-full max-w-lg mx-auto" onClick={(e) => e.stopPropagation()}>
-        <form onSubmit={handleSubmit(onSubmit)} className='bg-white shadow-2xl rounded-xl p-6 space-y-6'>
+        <form onSubmit={handleSubmit(onSubmit)} className={`${theme === 'dark' ? 'bg-gray-900' : 'bg-white'} shadow-2xl rounded-xl p-6 space-y-6`}>
           {/* Close button */}
           <div className="flex justify-between items-center">
-            <h2 className="text-2xl font-bold text-gray-900">Create New Channel</h2>
+            <h2 className="text-2xl font-bold ">Create New Channel</h2>
             <button 
               type="button"
               onClick={onClose}
@@ -129,12 +131,12 @@ const fetchUsers = async () => {
           </div>
           
           <div className='space-y-2'>
-            <Label htmlFor='channelName' className="text-sm font-medium text-gray-700">Channel Name</Label>
+            <Label htmlFor='channelName' className="text-sm font-medium ">Channel Name</Label>
             <Input
               {...register('channelName', { required: 'Channel name is required' })}
               id='channelName'
               placeholder='Enter channel name'
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-600"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             />
             {errors.channelName && (
               <p className='text-red-500 text-sm mt-1'>{errors.channelName.message}</p>
@@ -142,17 +144,17 @@ const fetchUsers = async () => {
           </div>
           
           <div className='space-y-2'>
-            <Label htmlFor='channelDescription' className="text-sm font-medium text-gray-700">Channel Description</Label>
+            <Label htmlFor='channelDescription' className="text-sm font-medium ">Channel Description</Label>
             <Input
               {...register('channelDescription')}
               id='channelDescription'
               placeholder='Enter channel description (optional)'
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-600"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             />
           </div>
           
           <div className='space-y-2 relative'>
-            <Label htmlFor='members' className="text-sm font-medium text-gray-700">Select Members</Label>
+            <Label htmlFor='members' className="text-sm font-medium ">Select Members</Label>
             
             {/* Show selected members */}
             {selectedMembers.length > 0 && (

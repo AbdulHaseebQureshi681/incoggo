@@ -2,13 +2,33 @@
 @import 'stream-chat-react/dist/css/v2/index.css' layer(base);
 
 @layer theme {
-  .str-chat__theme-custom {
-    --str-chat__primary-color: #009688;
-    --str-chat__active-primary-color: #004d40;
-    --str-chat__surface-color: #f5f5f5;
-    --str-chat__secondary-surface-color: #fafafa;
-    --str-chat__primary-surface-color: #e0f2f1;
-    --str-chat__primary-surface-color-low-emphasis: #edf7f7;
+  /* Dark Theme - Slate colors matching your app */
+  .str-chat__theme-dark {
+    --str-chat__primary-color: #ef4444; /* Red accent */
+    --str-chat__active-primary-color: #dc2626; /* Darker red */
+    --str-chat__surface-color: #0f172a; /* slate-950 */
+    --str-chat__secondary-surface-color: #1e293b; /* slate-800 */
+    --str-chat__primary-surface-color: #334155; /* slate-700 */
+    --str-chat__primary-surface-color-low-emphasis: #475569; /* slate-600 */
+    --str-chat__border-color: #334155; /* slate-700 */
+    --str-chat__text-color: #f1f5f9; /* slate-100 */
+    --str-chat__text-low-emphasis-color: #94a3b8; /* slate-400 */
+    --str-chat__disabled-color: #64748b; /* slate-500 */
+    --str-chat__border-radius-circle: 6px;
+  }
+
+  /* Light Theme - Clean light colors */
+  .str-chat__theme-light {
+    --str-chat__primary-color: #ef4444; /* Red accent */
+    --str-chat__active-primary-color: #dc2626; /* Darker red */
+    --str-chat__surface-color: #ffffff;
+    --str-chat__secondary-surface-color: #f8fafc; /* slate-50 */
+    --str-chat__primary-surface-color: #e2e8f0; /* slate-200 */
+    --str-chat__primary-surface-color-low-emphasis: #f1f5f9; /* slate-100 */
+    --str-chat__border-color: #cbd5e1; /* slate-300 */
+    --str-chat__text-color: #0f172a; /* slate-950 */
+    --str-chat__text-low-emphasis-color: #64748b; /* slate-500 */
+    --str-chat__disabled-color: #94a3b8; /* slate-400 */
     --str-chat__border-radius-circle: 6px;
   }
 }

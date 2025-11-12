@@ -5,6 +5,7 @@ import { useState , useEffect, useRef } from 'react';
 import 'stream-chat-react/dist/css/v2/index.css';
 import { useSession } from 'next-auth/react';
 import {StreamChat} from 'stream-chat';
+import { useTheme } from 'next-themes';
 import "@/app/layout.css"
 import AddChannelButton from '@/components/AddChannelButton';
 import { useChannelsStore } from "@/store/channels"
@@ -19,6 +20,7 @@ export default function Page() {
     const { createChannel } = useChannelsStore();
     const [isOpen, setIsOpen] = useState(false);
     const { data: session, status } = useSession();
+    const { theme } = useTheme();
 
     const apiKey = process.env.NEXT_PUBLIC_STREAM_KEY;
     const userId = session?.user?.id || session?.user?._id;
@@ -297,7 +299,7 @@ export default function Page() {
 
       <>
     <NavbarChat />
-    <Chat client={client} theme='str-chat__theme-custom' >
+    <Chat client={client} theme={theme === 'dark' ? 'str-chat__theme-dark' : 'str-chat__theme-light'} >
       <div className="str-chat__main-layout">
         <AddChannelForm 
           className={`${showAddChannelForm ? 'block' : 'hidden'}`} 
@@ -337,7 +339,7 @@ export default function Page() {
             }}
             />
           {/* Add Channel button positioned after the channel list */}
-          <div className="p-3 border-t border-gray-200 bg-gray-50 sticky bottom-0">
+          <div className="p-3 border-t border-gray-900  sticky bottom-0">
             <Button 
               onClick={() => setShowAddChannelForm(true)}
               className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition-colors text-sm"
