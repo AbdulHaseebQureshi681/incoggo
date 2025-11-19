@@ -53,11 +53,11 @@ export function PostFeed() {
   }
 
   return (
-    <div className="space-y-8 mx-25">
+    <div className="space-y-8 mx-2">
       {/* Refresh Button */}
 
   <h2 className="text-white text-4xl font-semibold text-center mt-15">Feed</h2>
-      <div className="flex justify-between items-center">
+      <div className="flex justify-between items-center ml-auto sm:ml-50">
         <motion.button
           whileTap={{ scale: 0.95 }}
           onClick={refresh}

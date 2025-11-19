@@ -29,7 +29,7 @@ export default function Page({ params }) {
       {posts?.length > 0 ? posts?.map((post , index) => (
           <motion.div
                     
-                    className='my-8'
+                    className='my-8 mx-2'
         
                       key={post._id}
                       initial={{ opacity: 0, y: 20 }}

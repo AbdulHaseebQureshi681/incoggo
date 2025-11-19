@@ -19,7 +19,7 @@ const DynamicUserMain = ({requestedUser}) => {
    
     <div className="img w-full relative">
       <Image className='object-cover w-full' src={requestedUser?.bannerImage || "/header.png"} alt="banner" width={1200} height={200} />
-    <div className="pfp absolute -bottom-14  right-[45.5%] border border-white rounded-2xl">
+    <div className="pfp absolute -bottom-14 left-1/2 -translate-x-1/2 border border-white rounded-2xl">
       <Image className=' rounded-2xl  '  src={requestedUser?.profileImage || "/pfp.jpg"} alt="profile" width={120} height={120} />
     </div>
     </div>
