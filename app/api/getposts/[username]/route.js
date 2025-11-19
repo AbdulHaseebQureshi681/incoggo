@@ -38,9 +38,18 @@ export async function GET(_req, { params }) {
         comments: 1,
         createdAt: 1,
       }
-    ).lean().sort({ createdAt: -1 });
+    )
+    .populate('user', 'name username image')
+    .lean()
+    .sort({ createdAt: -1 });
 
-    return NextResponse.json({ posts }, { status: 200 });
+    // Map posts to include userDetails
+    const postsWithUserDetails = posts.map(post => ({
+      ...post,
+      userDetails: post.user // Add userDetails field
+    }));
+
+    return NextResponse.json({ posts: postsWithUserDetails }, { status: 200 });
   } catch (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
