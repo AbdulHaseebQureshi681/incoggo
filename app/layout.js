@@ -17,8 +17,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "Fundora",
-  description: "A modern web application built with Next.js 15 that replicates core Patreon functionality.",
+  title: "Incoggo",
+  description: "An anonymous social media platform to share your thoughts freely.",
 };
 
 export default function RootLayout({ children }) {

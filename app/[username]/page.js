@@ -22,7 +22,7 @@ export default function Page({ params }) {
   return (
     <>
       <DynamicUserMain requestedUser={requestedUser} />
-      <div className="recentpost text-white flex justify-center items-center font-bold text-xl sm:text-2xl text-center px-4">
+      <div className="recentpost flex justify-center items-center font-bold text-xl sm:text-2xl text-center px-4">
         Recent posts by {username}
       </div>
      

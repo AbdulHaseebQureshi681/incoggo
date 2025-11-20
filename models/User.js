@@ -28,6 +28,10 @@ const UserSchema = new Schema({
         type: String,
     
     },
+    onboarded: {
+        type: Boolean,
+        default: false
+    }
     
 })
 

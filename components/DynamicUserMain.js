@@ -23,9 +23,9 @@ const DynamicUserMain = ({requestedUser}) => {
       <Image className=' rounded-2xl  '  src={requestedUser?.profileImage || "/pfp.jpg"} alt="profile" width={120} height={120} />
     </div>
     </div>
-    <div className="text-white flex flex-col gap-2 justify-center items-center my-16">
+    <div className="flex flex-col gap-2 justify-center items-center my-16">
     <div className=' text-3xl font-bold'>{requestedUser?.username.replaceAll("%20", " ")}</div>
-    <div className='text-slate-50' >{requestedUser?.bio}</div>
+    <div  >{requestedUser?.bio}</div>
    
     </div>
    
