@@ -14,7 +14,8 @@ const Dashboard = () => {
     register,
     handleSubmit,
     formState: { errors },
-    reset
+    reset,
+    setValue
   } = useForm({
     defaultValues: {
       name: updatedUser?.name || session?.user?.name || '',
@@ -23,6 +24,27 @@ const Dashboard = () => {
       bio: updatedUser?.bio || session?.user?.bio || ''
     }
   });
+
+  // Random username generator
+  const generateRandomUsername = () => {
+    const adjectives = [
+      'Swift', 'Silent', 'Cosmic', 'Mystic', 'Urban', 'Digital', 'Neon', 'Shadow',
+      'Cyber', 'Quantum', 'Arctic', 'Solar', 'Lunar', 'Electric', 'Phantom', 'Crimson',
+      'Azure', 'Golden', 'Silver', 'Velvet', 'Thunder', 'Storm', 'Frost', 'Blaze'
+    ];
+    const nouns = [
+      'Wolf', 'Phoenix', 'Dragon', 'Tiger', 'Eagle', 'Falcon', 'Panther', 'Viper',
+      'Warrior', 'Ninja', 'Sage', 'Knight', 'Hunter', 'Raider', 'Ranger', 'Voyager',
+      'Nomad', 'Rebel', 'Maverick', 'Legend', 'Hero', 'Champion', 'Master', 'Ace'
+    ];
+    
+    const randomAdj = adjectives[Math.floor(Math.random() * adjectives.length)];
+    const randomNoun = nouns[Math.floor(Math.random() * nouns.length)];
+    const randomNum = Math.floor(Math.random() * 999);
+    
+    const username = `${randomAdj}${randomNoun}${randomNum}`;
+    setValue('username', username);
+  };
 
   // Fetch user data on component mount
   useEffect(() => {
@@ -203,22 +225,31 @@ const handleBannerImageChange = (e) => {
 }
 
   return (
-    <div className="w-full max-w-3xl mx-auto px-4 py-10">
-      <h1 className="text-2xl md:text-3xl font-bold mb-6 flex justify-center items-center">
-        Welcome to your dashboard
-      </h1>
+    <div className="min-h-screen flex items-center justify-center px-4 py-12">
+      <div className="w-full max-w-2xl space-y-8">
+        {/* Header */}
+        <div className="text-center space-y-2">
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
+            Complete Your Profile
+          </h1>
+          <p className="text-muted-foreground text-sm md:text-base">
+            Set up your profile to get started on INCOGGO
+          </p>
+        </div>
 
-      <div className="rounded-lg border border-gray-800 bg-gray-900/40 backdrop-blur-sm">
-        <form className="p-6 md:p-8 grid gap-5" action="#" onSubmit={handleSubmit(onSubmit)} encType="multipart/form-data">
-          <div className="grid gap-2">
-            <label className="text-sm text-slate-300" htmlFor="name">
-              Name
+        {/* Form Card */}
+        <div className="rounded-lg border bg-card text-card-foreground shadow-sm">
+          <form className="p-6 md:p-8 space-y-6" onSubmit={handleSubmit(onSubmit)} encType="multipart/form-data">
+          {/* Name Field */}
+          <div className="space-y-2">
+            <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70" htmlFor="name">
+              Full Name
             </label>
             <input
               id="name"
               type="text"
-              placeholder="Your name"
-              className="bg-gray-800/60 border border-gray-700 rounded-md px-3 py-2 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500"
+              placeholder="Enter your full name"
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
               {...register("name", {
                 required: { value: true, message: "Name is required" },
                 maxLength: {
@@ -227,38 +258,32 @@ const handleBannerImageChange = (e) => {
                 },
               })}
             />
-            <p className="text-red-500">{errors.name?.message}</p>
+            {errors.name?.message && (
+              <p className="text-sm font-medium text-destructive">{errors.name.message}</p>
+            )}
           </div>
 
-          <div className="grid gap-2">
-            <label className="text-sm text-slate-300" htmlFor="email">
-              Email
-            </label>
-            <input
-              id="email"
-              type="email"
-              placeholder="you@example.com"
-              className="bg-gray-800/60 border border-gray-700 rounded-md px-3 py-2 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500"
-              {...register("email", {
-                required: { value: true, message: "Email is required" },
-                pattern: {
-                  value: /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/,
-                  message: "Invalid email address",
-                },
-              })}
-            />
-            <p className="text-red-500">{errors.email?.message}</p>
-          </div>
+        
 
-          <div className="grid gap-2">
-            <label className="text-sm text-slate-300" htmlFor="username">
-              Username
-            </label>
+          {/* Username Field */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70" htmlFor="username">
+                Username
+              </label>
+              <button
+                type="button"
+                onClick={generateRandomUsername}
+                className="text-xs px-3 py-1.5 rounded-md bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors font-medium"
+              >
+                Generate Random
+              </button>
+            </div>
             <input
               id="username"
               type="text"
-              placeholder="@username"
-              className="bg-gray-800/60 border border-gray-700 rounded-md px-3 py-2 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500"
+              placeholder="Choose a unique username"
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
               {...register("username", {
                 required: { value: true, message: "Username is required" },
                 maxLength: {
@@ -271,59 +296,71 @@ const handleBannerImageChange = (e) => {
                 },
               })}
             />
-            <p className="text-red-500">{errors.username?.message}</p>
+            {errors.username?.message && (
+              <p className="text-sm font-medium text-destructive">{errors.username.message}</p>
+            )}
           </div>
 
-          <div className="grid gap-2">
-            <label className="text-sm text-slate-300" htmlFor="profileImage">
+          {/* Profile Image Field */}
+          <div className="space-y-2">
+            <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70" htmlFor="profileImage">
               Profile Image
             </label>
             <input
               id="profileImage"
               type="file"
               accept="image/*"
-              className="file:mr-4 file:rounded-md file:border-0 file:bg-blue-600 file:px-3 file:py-2 file:text-white file:text-sm file:hover:bg-blue-500 bg-gray-800/60 border border-gray-700 rounded-md px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500"
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 file:mr-4 file:px-4 file:py-1.5 file:rounded-md file:border-0 file:bg-primary file:text-primary-foreground file:text-sm file:font-medium file:hover:bg-primary/90"
               {...register("profileImage", { onChange: handleProfileImageChange })}
             />
-            <p className="text-red-500">{imgError}</p>
-            <p className="text-red-500">{errors.profileImage?.message}</p>
+            {imgError && (
+              <p className="text-sm font-medium text-destructive">{imgError}</p>
+            )}
+            {errors.profileImage?.message && (
+              <p className="text-sm font-medium text-destructive">{errors.profileImage.message}</p>
+            )}
             {preview && (
-              <div className="mt-2">
-                <img src={preview} alt="Profile preview" className="h-24 w-24 rounded-full object-cover border border-gray-700" />
+              <div className="mt-3 flex justify-center">
+                <img src={preview} alt="Profile preview" className="h-32 w-32 rounded-full object-cover border-2 border-border shadow-lg" />
               </div>
             )}
           </div>
 
-          <div className="grid gap-2">
-            <label className="text-sm text-slate-300" htmlFor="bannerImage">
+          {/* Banner Image Field */}
+          <div className="space-y-2">
+            <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70" htmlFor="bannerImage">
               Banner Image
             </label>
             <input
               id="bannerImage"
               type="file"
               accept="image/*"
-              // onChange={handleBannerImageChange}
-              className="file:mr-4 file:rounded-md file:border-0 file:bg-blue-600 file:px-3 file:py-2 file:text-white file:text-sm file:hover:bg-blue-500 bg-gray-800/60 border border-gray-700 rounded-md px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500"
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 file:mr-4 file:px-4 file:py-1.5 file:rounded-md file:border-0 file:bg-primary file:text-primary-foreground file:text-sm file:font-medium file:hover:bg-primary/90"
               {...register("bannerImage", { onChange: handleBannerImageChange })}
             />
-            <p className="text-red-500">{bannerImgError}</p>
+            {bannerImgError && (
+              <p className="text-sm font-medium text-destructive">{bannerImgError}</p>
+            )}
+            {errors.bannerImage?.message && (
+              <p className="text-sm font-medium text-destructive">{errors.bannerImage.message}</p>
+            )}
             {bannerPreview && (
-              <div className="mt-2">
-                <img src={bannerPreview} alt="Banner preview" className="h-24 w-full object-cover border border-gray-700" />
+              <div className="mt-3">
+                <img src={bannerPreview} alt="Banner preview" className="h-32 w-full object-cover rounded-md border-2 border-border shadow-lg" />
               </div>
             )}
-            <p className="text-red-500">{errors.bannerImage?.message}</p>
           </div>
 
-          <div className="grid gap-2">
-            <label className="text-sm text-slate-300" htmlFor="bio">
+          {/* Bio Field */}
+          <div className="space-y-2">
+            <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70" htmlFor="bio">
               Bio
             </label>
             <textarea
               id="bio"
               rows={5}
-              placeholder="Tell something about yourself..."
-              className="bg-gray-800/60 border border-gray-700 rounded-md px-3 py-2 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500"
+              placeholder="Tell us about yourself..."
+              className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
               {...register("bio", {
                 required: { value: true, message: "Bio is required" },
                 maxLength: {
@@ -336,19 +373,23 @@ const handleBannerImageChange = (e) => {
                 },
               })}
             />
-            <p className="text-red-500">{errors.bio?.message}</p>
+            {errors.bio?.message && (
+              <p className="text-sm font-medium text-destructive">{errors.bio.message}</p>
+            )}
           </div>
 
-          <div className="pt-2">
+          {/* Submit Button */}
+          <div className="pt-4">
             <button
-            type="submit"
-            disabled={isPending || !!imgError || !!bannerImgError}
-            className={`inline-flex items-center justify-center rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/40 ${(isPending || imgError || bannerImgError) ? 'opacity-50 cursor-not-allowed' : ''}`}
-          >
-            Submit
-          </button>
+              type="submit"
+              disabled={isPending || !!imgError || !!bannerImgError}
+              className="w-full px-6 py-3 bg-primary text-primary-foreground rounded-lg font-semibold hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+            >
+              {isPending ? "Updating Profile..." : "Complete Setup"}
+            </button>
           </div>
         </form>
+        </div>
       </div>
       <Toaster />
     </div>

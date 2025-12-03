@@ -96,22 +96,7 @@ export default function OnboardingForm({ onComplete }: OnboardingFormProps) {
 
       <form onSubmit={handleSubmit} className="space-y-6 bg-card p-8 rounded-2xl border border-border shadow-sm">
         {/* Name Field */}
-        <div className="space-y-2">
-          <label htmlFor="name" className="block text-sm font-semibold text-foreground">
-            Full Name
-          </label>
-          <input
-            type="text"
-            id="name"
-            name="name"
-            placeholder="Enter your name"
-            value={formData.name}
-            onChange={handleInputChange}
-            required
-            className="w-full px-4 py-3 bg-background border border-input rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
-          />
-        </div>
-
+        
         {/* Username Field with Generate Button */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">

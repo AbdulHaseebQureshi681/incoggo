@@ -33,9 +33,9 @@ export const authOptions = {
           currentUser.profileImage = providerImage
           await currentUser.save()
         }
-        if(!currentUser.onboarded){
-          return "/onboarding";
-        }
+        // if(!currentUser.onboarded){
+        //   return "/dashboard";
+        // }
         const chatClient = StreamChat.getInstance(process.env.STREAM_KEY, process.env.STREAM_SECRET);
         
         // Create or update user in StreamChat
