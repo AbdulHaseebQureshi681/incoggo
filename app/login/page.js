@@ -7,10 +7,9 @@ const Login = () => {
     const router = useRouter()
     useEffect(() => {
         if(session){
-
-            router.push("/dashboard")
+            router.push("/onboarding")
         }
-    }, [session])
+    }, [session, router])
     
     return (<>
     <div className=' justify-center items-center text-white py-20 flex flex-col'>

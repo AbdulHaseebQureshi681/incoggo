@@ -9,7 +9,7 @@ export async function POST(req) {
     try {
         const form = await req.formData();
         const name = form.get('name') || undefined;
-        const email = form.get('email') || undefined;
+        const email = form.get('email');
         const username = form.get('username') || undefined;
         const bio = form.get('bio') || undefined;
 
@@ -50,7 +50,7 @@ export async function POST(req) {
         if (bio !== undefined) update.bio = bio;
 
         const user = await User.findOneAndUpdate(
-            { email },
+            { email: email },
             { $set: update },
             { new: true }
         );
