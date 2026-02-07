@@ -4,7 +4,8 @@ const nextConfig = {
         domains: [
             'media1.giphy.com',
             'i.ibb.co',
-            'avatars.githubusercontent.com'
+            'avatars.githubusercontent.com',
+            'lh3.googleusercontent.com'
         ],
     },
 };

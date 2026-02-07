@@ -1,10 +1,21 @@
 "use client"
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useSession, signIn, signOut } from "next-auth/react"
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
+
 const Login = () => {
     const { data: session } = useSession()
     const router = useRouter()
+    const searchParams = useSearchParams()
+    const [error, setError] = useState(null)
+    
+    useEffect(() => {
+        const errorParam = searchParams.get('error')
+        if (errorParam) {
+            setError(errorParam)
+        }
+    }, [searchParams])
+    
     useEffect(() => {
         if(session){
             router.push("/onboarding")
@@ -15,6 +26,19 @@ const Login = () => {
     <div className=' justify-center items-center text-white py-20 flex flex-col'>
 
         <h1 className='text-2xl font-bold'>Login to get started</h1>
+        
+        {error && (
+            <div className="mt-4 p-4 bg-red-500/10 border border-red-500 rounded-lg max-w-md">
+                <p className="text-red-500 text-sm">
+                    {error === 'OAuthSignin' && 'Error connecting to Google. Please check your internet connection and try again.'}
+                    {error === 'OAuthCallback' && 'Error during Google authentication. Please try again.'}
+                    {error === 'OAuthCreateAccount' && 'Could not create account. Please try again.'}
+                    {error === 'Configuration' && 'Server configuration error. Please contact support.'}
+                    {!['OAuthSignin', 'OAuthCallback', 'OAuthCreateAccount', 'Configuration'].includes(error) && 'An error occurred. Please try again.'}
+                </p>
+            </div>
+        )}
+        
         <div className="flex flex-col gap-2 min-h-screen p-10">
 
 

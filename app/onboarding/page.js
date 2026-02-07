@@ -6,16 +6,27 @@ import { useForm } from "react-hook-form";
 import { useAuthStore } from "@/store/dashboardHandler";
 import { toast } from "react-hot-toast";
 import { Toaster } from "react-hot-toast";
-const Dashboard = () => {
-  const { data: session } = useSession();
+import useOnboardedStore from "@/store/onboarded";
+import {useChannelsStore} from "@/store/channels";
+
+const Onboarding = () => {
+  const { data: session, status } = useSession();
   const { updateDashboard, updateUser, updatedUser } = useAuthStore();
   const router = useRouter();
+  
+  // Step state for multi-step form
+  const [currentStep, setCurrentStep] = useState(1);
+  const totalSteps = 3;
+  const [checkingOnboarded, setCheckingOnboarded] = useState(true);
+  const { updateOnboarded, isOnboarded, findDepartment, department } = useOnboardedStore();
   const {
     register,
     handleSubmit,
     formState: { errors },
     reset,
-    setValue
+    setValue,
+    trigger,
+    getValues
   } = useForm({
     defaultValues: {
       name: updatedUser?.name || session?.user?.name || '',
@@ -24,7 +35,7 @@ const Dashboard = () => {
       bio: updatedUser?.bio || session?.user?.bio || ''
     }
   });
-
+  const {createChannel} = useChannelsStore()
   // Random username generator
   const generateRandomUsername = () => {
     const adjectives = [
@@ -50,6 +61,7 @@ const Dashboard = () => {
   useEffect(() => {
     if (session?.user?.email) {
       updateUser(session.user.email);
+      findDepartment(session.user.email);
     }
   }, [session?.user?.email, updateUser]);
 
@@ -69,14 +81,67 @@ const Dashboard = () => {
   const [imgError, setImgError] = useState(null);
   const [bannerPreview, setBannerPreview] = useState(null);
   const [bannerImgError, setBannerImgError] = useState(null);
-  const [isPending,setIsPending] = useState(false);
+  const [isPending, setIsPending] = useState(false);
+
+  // Step navigation functions
+  const nextStep = async () => {
+    // Validate current step before moving forward
+    let fieldsToValidate = [];
+    
+    if (currentStep === 1) {
+      fieldsToValidate = ['username'];
+    } else if (currentStep === 2) {
+      // Images are optional, just check for errors
+      if (imgError || bannerImgError) {
+        toast.error("Please fix image errors before continuing");
+        return;
+      }
+    }
+    
+    if (fieldsToValidate.length > 0) {
+      const isValid = await trigger(fieldsToValidate);
+      if (!isValid) return;
+    }
+    
+    if (currentStep < totalSteps) {
+      setCurrentStep(prev => prev + 1);
+    }
+  };
+
+  const prevStep = () => {
+    if (currentStep > 1) {
+      setCurrentStep(prev => prev - 1);
+    }
+  };
  
 
-useEffect(() => {
-    if (!session) {
+  // Redirect if not logged in
+  useEffect(() => {
+    if (status === "unauthenticated") {
       router.push("/login");
     }
-  }, [session, router]);
+  }, [status, router]);
+
+  // Check if user is already onboarded — redirect to home if so
+  useEffect(() => {
+    const checkOnboardingStatus = async () => {
+      if (!session?.user?.email) return;
+      try {
+        const alreadyOnboarded = await isOnboarded(session.user.email);
+        if (alreadyOnboarded) {
+          router.push("/");
+          return;
+        }
+      } catch (err) {
+        console.error("Error checking onboarding status:", err);
+      } finally {
+        setCheckingOnboarded(false);
+      }
+    };
+    if (status === "authenticated") {
+      checkOnboardingStatus();
+    }
+  }, [session?.user?.email, status, isOnboarded, router]);
   // Revoke previous preview URL on change/unmount
   useEffect(() => {
     return () => {
@@ -100,14 +165,29 @@ useEffect(() => {
         bannerImage: data.bannerImage,
         bio: data.bio
       });
+
+      // Mark user as onboarded
+      await updateOnboarded(data.email || session?.user?.email);
+
+      // Create department channel with user as member
+      const currentUserId = session?.user?.id || session?.user?._id;
+      if (department && currentUserId) {
+        await createChannel({
+          channelType: "messaging",
+          channelId: department,
+          channelName: department,
+          members: [currentUserId],
+          channelData: { description: `Department channel for ${department}` }
+        });
+      }
       
       // Fetch updated user data
       await updateUser(data.email);
       
       toast.success("Profile updated successfully");
       
-      // Refresh the page to update the session
-      router.refresh();
+      // Redirect to home page after onboarding
+      router.push("/chat");
     } catch (err) {
       console.error("Profile update error:", err); // Debug log
       toast.error(err?.message || "Profile update failed");
@@ -228,176 +308,277 @@ const handleBannerImageChange = (e) => {
   };
 }
 
-  return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-2xl space-y-8">
-        {/* Header */}
-        <div className="text-center space-y-2">
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
-            Complete Your Profile
-          </h1>
-          <p className="text-muted-foreground text-sm md:text-base">
-            Set up your profile to get started on INCOGGO
-          </p>
-        </div>
-
-        {/* Form Card */}
-        <div className="rounded-lg border bg-card text-card-foreground shadow-sm">
-          <form className="p-6 md:p-8 space-y-6" onSubmit={handleSubmit(onSubmit)} encType="multipart/form-data">
-          {/* Name Field */}
-          <div className="space-y-2">
-            <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70" htmlFor="name">
-              Full Name
-            </label>
-            <input
-              id="name"
-              type="text"
-              placeholder="Enter your full name"
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-              {...register("name", {
-                required: { value: true, message: "Name is required" },
-                maxLength: {
-                  value: 100,
-                  message: "Name must be at most 100 characters long",
-                },
-              })}
-            />
-            {errors.name?.message && (
-              <p className="text-sm font-medium text-destructive">{errors.name.message}</p>
-            )}
-          </div>
-
-        
-
-          {/* Username Field */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70" htmlFor="username">
-                Username
-              </label>
-              <button
-                type="button"
-                onClick={generateRandomUsername}
-                className="text-xs px-3 py-1.5 rounded-md bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors font-medium"
-              >
-                Generate Random
-              </button>
-            </div>
-            <input
-              id="username"
-              type="text"
-              placeholder="Choose a unique username"
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-              {...register("username", {
-                required: { value: true, message: "Username is required" },
-                maxLength: {
-                  value: 100,
-                  message: "Username must be at most 100 characters long",
-                },
-                minLength: {
-                  value: 3,
-                  message: "Username must be at least 3 characters long",
-                },
-              })}
-            />
-            {errors.username?.message && (
-              <p className="text-sm font-medium text-destructive">{errors.username.message}</p>
-            )}
-          </div>
-
-          {/* Profile Image Field */}
-          <div className="space-y-2">
-            <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70" htmlFor="profileImage">
-              Profile Image
-            </label>
-            <input
-              id="profileImage"
-              type="file"
-              accept="image/*"
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 file:mr-4 file:px-4 file:py-1.5 file:rounded-md file:border-0 file:bg-primary file:text-primary-foreground file:text-sm file:font-medium file:hover:bg-primary/90"
-              {...register("profileImage", { onChange: handleProfileImageChange })}
-            />
-            {imgError && (
-              <p className="text-sm font-medium text-destructive">{imgError}</p>
-            )}
-            {errors.profileImage?.message && (
-              <p className="text-sm font-medium text-destructive">{errors.profileImage.message}</p>
-            )}
-            {preview && (
-              <div className="mt-3 flex justify-center">
-                <img src={preview} alt="Profile preview" className="h-32 w-32 rounded-full object-cover border-2 border-border shadow-lg" />
-              </div>
-            )}
-          </div>
-
-          {/* Banner Image Field */}
-          <div className="space-y-2">
-            <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70" htmlFor="bannerImage">
-              Banner Image
-            </label>
-            <input
-              id="bannerImage"
-              type="file"
-              accept="image/*"
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 file:mr-4 file:px-4 file:py-1.5 file:rounded-md file:border-0 file:bg-primary file:text-primary-foreground file:text-sm file:font-medium file:hover:bg-primary/90"
-              {...register("bannerImage", { onChange: handleBannerImageChange })}
-            />
-            {bannerImgError && (
-              <p className="text-sm font-medium text-destructive">{bannerImgError}</p>
-            )}
-            {errors.bannerImage?.message && (
-              <p className="text-sm font-medium text-destructive">{errors.bannerImage.message}</p>
-            )}
-            {bannerPreview && (
-              <div className="mt-3">
-                <img src={bannerPreview} alt="Banner preview" className="h-32 w-full object-cover rounded-md border-2 border-border shadow-lg" />
-              </div>
-            )}
-          </div>
-
-          {/* Bio Field */}
-          <div className="space-y-2">
-            <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70" htmlFor="bio">
-              Bio
-            </label>
-            <textarea
-              id="bio"
-              rows={5}
-              placeholder="Tell us about yourself..."
-              className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-              {...register("bio", {
-                required: { value: true, message: "Bio is required" },
-                maxLength: {
-                  value: 1000,
-                  message: "Bio must be at most 1000 characters long",
-                },
-                minLength: {
-                  value: 10,
-                  message: "Bio must be at least 10 characters long",
-                },
-              })}
-            />
-            {errors.bio?.message && (
-              <p className="text-sm font-medium text-destructive">{errors.bio.message}</p>
-            )}
-          </div>
-
-          {/* Submit Button */}
-          <div className="pt-4">
-            <button
-              type="submit"
-              disabled={isPending || !!imgError || !!bannerImgError}
-              className="w-full px-6 py-3 bg-primary text-primary-foreground rounded-lg font-semibold hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-            >
-              {isPending ? "Updating Profile..." : "Complete Setup"}
-            </button>
-          </div>
-        </form>
+  // Show loading while checking onboarding status or session
+  if (status === "loading" || checkingOnboarded) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+          <p className="text-muted-foreground text-sm">Checking your profile...</p>
         </div>
       </div>
-      <Toaster />
-    </div>
+    );
+  }
+
+  return (
+    <>
+      <div className="min-h-screen flex items-center justify-center px-4 py-12">
+        <div className="w-full max-w-2xl space-y-8">
+          
+          {/* Progress Indicator */}
+          <div className="flex items-center justify-center gap-2">
+            {[1, 2, 3].map((step) => (
+              <div key={step} className="flex items-center">
+                <div
+                  className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold transition-all ${
+                    step === currentStep
+                      ? 'bg-primary text-primary-foreground'
+                      : step < currentStep
+                      ? 'bg-primary/80 text-primary-foreground'
+                      : 'bg-secondary text-muted-foreground'
+                  }`}
+                >
+                  {step < currentStep ? '✓' : step}
+                </div>
+                {step < totalSteps && (
+                  <div
+                    className={`w-12 h-1 mx-1 rounded ${
+                      step < currentStep ? 'bg-primary' : 'bg-secondary'
+                    }`}
+                  />
+                )}
+              </div>
+            ))}
+          </div>
+
+          {/* Step 1: Welcome & Username */}
+          {currentStep === 1 && (
+            <div className="space-y-8 animate-in fade-in duration-300">
+              {/* Header */}
+              <div className="text-center space-y-2">
+                <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
+                  Welcome to INCOGGO 👋
+                </h1>
+                <p className="text-muted-foreground text-sm md:text-base">
+                  Let&apos;s start by choosing your unique username
+                </p>
+              </div>
+
+              {/* Form Card */}
+              <div className="rounded-lg border bg-card text-card-foreground shadow-sm">
+                <div className="p-6 md:p-8 space-y-6">
+                  {/* Username Field */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <label className="text-sm font-medium leading-none" htmlFor="username">
+                        Username
+                      </label>
+                      <button
+                        type="button"
+                        onClick={generateRandomUsername}
+                        className="text-xs px-3 py-1.5 rounded-md bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors font-medium"
+                      >
+                        🎲 Generate Random
+                      </button>
+                    </div>
+                    <input
+                      id="username"
+                      type="text"
+                      placeholder="Choose a unique username"
+                      className="flex h-12 w-full rounded-md border border-input bg-background px-4 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      {...register("username", {
+                        required: { value: true, message: "Username is required" },
+                        maxLength: { value: 100, message: "Username must be at most 100 characters long" },
+                        minLength: { value: 3, message: "Username must be at least 3 characters long" },
+                      })}
+                    />
+                    {errors.username?.message && (
+                      <p className="text-sm font-medium text-destructive">{errors.username.message}</p>
+                    )}
+                    <p className="text-xs text-muted-foreground">
+                      This will be your unique identifier on INCOGGO
+                    </p>
+                  </div>
+
+                  {/* Next Button */}
+                  <div className="pt-4">
+                    <button
+                      type="button"
+                      onClick={nextStep}
+                      className="w-full px-6 py-3 bg-primary text-primary-foreground rounded-lg font-semibold hover:bg-primary/90 transition-all"
+                    >
+                      Next →
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Step 2: Profile & Banner Images */}
+          {currentStep === 2 && (
+            <div className="space-y-8 animate-in fade-in duration-300">
+              {/* Header */}
+              <div className="text-center space-y-2">
+                <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
+                  Add Your Photos 📸
+                </h1>
+                <p className="text-muted-foreground text-sm md:text-base">
+                  Upload a profile picture and banner to personalize your profile
+                </p>
+              </div>
+
+              {/* Form Card */}
+              <div className="rounded-lg border bg-card text-card-foreground shadow-sm">
+                <div className="p-6 md:p-8 space-y-6">
+                  {/* Profile Image Field */}
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium leading-none" htmlFor="profileImage">
+                      Profile Image <span className="text-muted-foreground">(optional)</span>
+                    </label>
+                    <input
+                      id="profileImage"
+                      type="file"
+                      accept="image/*"
+                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:mr-4 file:px-4 file:py-1.5 file:rounded-md file:border-0 file:bg-primary file:text-primary-foreground file:text-sm file:font-medium file:hover:bg-primary/90"
+                      {...register("profileImage", { onChange: handleProfileImageChange })}
+                    />
+                    <p className="text-xs text-muted-foreground">Square image (1:1), max 2MB</p>
+                    {imgError && (
+                      <p className="text-sm font-medium text-destructive">{imgError}</p>
+                    )}
+                    {preview && (
+                      <div className="mt-3 flex justify-center">
+                        <img src={preview} alt="Profile preview" className="h-32 w-32 rounded-full object-cover border-2 border-border shadow-lg" />
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Banner Image Field */}
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium leading-none" htmlFor="bannerImage">
+                      Banner Image <span className="text-muted-foreground">(optional)</span>
+                    </label>
+                    <input
+                      id="bannerImage"
+                      type="file"
+                      accept="image/*"
+                      className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:mr-4 file:px-4 file:py-1.5 file:rounded-md file:border-0 file:bg-primary file:text-primary-foreground file:text-sm file:font-medium file:hover:bg-primary/90"
+                      {...register("bannerImage", { onChange: handleBannerImageChange })}
+                    />
+                    <p className="text-xs text-muted-foreground">4:1 ratio (e.g., 1200x300), max 5MB</p>
+                    {bannerImgError && (
+                      <p className="text-sm font-medium text-destructive">{bannerImgError}</p>
+                    )}
+                    {bannerPreview && (
+                      <div className="mt-3">
+                        <img src={bannerPreview} alt="Banner preview" className="h-32 w-full object-cover rounded-md border-2 border-border shadow-lg" />
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Navigation Buttons */}
+                  <div className="pt-4 flex gap-3">
+                    <button
+                      type="button"
+                      onClick={prevStep}
+                      className="flex-1 px-6 py-3 bg-secondary text-secondary-foreground rounded-lg font-semibold hover:bg-secondary/80 transition-all"
+                    >
+                      ← Back
+                    </button>
+                    <button
+                      type="button"
+                      onClick={nextStep}
+                      disabled={!!imgError || !!bannerImgError}
+                      className="flex-1 px-6 py-3 bg-primary text-primary-foreground rounded-lg font-semibold hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                    >
+                      Next →
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Step 3: Bio & Complete */}
+          {currentStep === 3 && (
+            <div className="space-y-8 animate-in fade-in duration-300">
+              {/* Header */}
+              <div className="text-center space-y-2">
+                <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
+                  Tell Us About You ✨
+                </h1>
+                <p className="text-muted-foreground text-sm md:text-base">
+                  Write a short bio to let others know who you are
+                </p>
+              </div>
+
+              {/* Form Card */}
+              <div className="rounded-lg border bg-card text-card-foreground shadow-sm">
+                <div className="p-6 md:p-8 space-y-6">
+                  <p className="text-sm font-medium">Batch:</p>
+                  <p className="text-sm text-muted-foreground">{department || 'Not set'}</p>
+                </div>
+                <form className="p-6 md:p-8 space-y-6" onSubmit={handleSubmit(onSubmit)} encType="multipart/form-data">
+                  {/* Bio Field */}
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium leading-none" htmlFor="bio">
+                      Bio
+                    </label>
+                    <textarea
+                      id="bio"
+                      rows={6}
+                      placeholder="Tell us about yourself, your interests, what you're passionate about..."
+                      className="flex min-h-[120px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      {...register("bio", {
+                        required: { value: true, message: "Bio is required" },
+                        maxLength: { value: 1000, message: "Bio must be at most 1000 characters long" },
+                        minLength: { value: 10, message: "Bio must be at least 10 characters long" },
+                      })}
+                    />
+                    {errors.bio?.message && (
+                      <p className="text-sm font-medium text-destructive">{errors.bio.message}</p>
+                    )}
+                    <p className="text-xs text-muted-foreground">10-1000 characters</p>
+                  </div>
+
+                  {/* Summary */}
+                  <div className="rounded-md bg-secondary/50 p-4 space-y-2">
+                    <h3 className="font-medium text-sm">Profile Summary</h3>
+                    <div className="text-sm text-muted-foreground space-y-1">
+                      <p><span className="font-medium text-foreground">Username:</span> {getValues('username') || 'Not set'}</p>
+                      <p><span className="font-medium text-foreground">Profile Image:</span> {preview ? '✓ Uploaded' : 'Not uploaded'}</p>
+                      <p><span className="font-medium text-foreground">Banner:</span> {bannerPreview ? '✓ Uploaded' : 'Not uploaded'}</p>
+                    </div>
+                  </div>
+
+                  {/* Navigation Buttons */}
+                  <div className="pt-4 flex gap-3">
+                    <button
+                      type="button"
+                      onClick={prevStep}
+                      className="flex-1 px-6 py-3 bg-secondary text-secondary-foreground rounded-lg font-semibold hover:bg-secondary/80 transition-all"
+                    >
+                      ← Back
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={isPending}
+                      className="flex-1 px-6 py-3 bg-primary text-primary-foreground rounded-lg font-semibold hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                    >
+                      {isPending ? "Setting up..." : "Complete Setup 🚀"}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+
+        </div>
+        <Toaster />
+      </div>
+    </>
   );
 };
 
-export default Dashboard;
+export default Onboarding;

@@ -28,7 +28,7 @@ const UserSchema = new Schema({
         type: String,
     
     },
-    onboarded: {
+    isOnboarded: {
         type: Boolean,
         default: false
     }
