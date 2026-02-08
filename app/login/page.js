@@ -3,9 +3,11 @@ import { useEffect, useState } from 'react'
 import { useSession, signIn, signOut } from "next-auth/react"
 import { useRouter, useSearchParams } from 'next/navigation'
 import LoadingSpinner from '@/components/LoadingSpinner'
+import useOnboardedStore from "@/store/onboarded";
 
 const Login = () => {
     const { data: session, status } = useSession()
+    const { onboarded } = useOnboardedStore()
     const router = useRouter()
     const searchParams = useSearchParams()
     const [error, setError] = useState(null)
@@ -19,7 +21,12 @@ const Login = () => {
     
     useEffect(() => {
         if(session){
-            router.push("/onboarding")
+            if(!onboarded){
+                router.push("/onboarding")
+            }
+            else{
+                router.push("/")
+            }
         }
     }, [session, router])
 

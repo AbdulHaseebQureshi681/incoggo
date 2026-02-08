@@ -156,9 +156,9 @@ const Onboarding = () => {
     console.log("Form data being submitted:", data); // Debug log
     
     try {
-      // Update the dashboard first
+      // Update the dashboard — use username as the name
       await updateDashboard({
-        name: data.name,
+        name: data.username,
         email: data.email,
         username: data.username,
         profileImage: data.profileImage,
@@ -169,16 +169,26 @@ const Onboarding = () => {
       // Mark user as onboarded
       await updateOnboarded(data.email || session?.user?.email);
 
-      // Create department channel with user as member
+      // Create/join department channel with user as member
       const currentUserId = session?.user?.id || session?.user?._id;
-      if (department && currentUserId) {
+      
+      // Re-fetch department in case it wasn't loaded yet
+      let dept = department;
+      if (!dept) {
+        dept = await findDepartment(data.email || session?.user?.email);
+      }
+
+      if (dept && currentUserId) {
+        console.log("Creating/joining department channel:", dept);
         await createChannel({
           channelType: "messaging",
-          channelId: department,
-          channelName: department,
+          channelId: dept,
+          channelName: dept,
           members: [currentUserId],
-          channelData: { description: `Department channel for ${department}` }
+          channelData: { description: `Department channel for ${dept}` }
         });
+      } else {
+        console.warn("Skipping channel creation — department:", dept, "userId:", currentUserId);
       }
       
       // Fetch updated user data

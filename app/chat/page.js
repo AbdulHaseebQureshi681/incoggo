@@ -14,6 +14,7 @@ import AddChannelForm from '@/components/AddChannelForm';
 import {Menu, X} from 'lucide-react';
 import NavbarChat from '@/components/NavbarChat';
 import LoadingSpinner from '@/components/LoadingSpinner';
+import { useRouter } from 'next/navigation';
 // your Stream app information
 
 export default function Page() {
@@ -22,6 +23,7 @@ export default function Page() {
     const [isOpen, setIsOpen] = useState(false);
     const { data: session, status } = useSession();
     const { theme } = useTheme();
+    const router = useRouter();
 
     const apiKey = process.env.NEXT_PUBLIC_STREAM_KEY;
     const userId = session?.user?.id || session?.user?._id;
@@ -33,6 +35,20 @@ export default function Page() {
     
     // Use a ref to track connection state to prevent multiple connections
     const connectionRef = useRef({ isConnecting: false, connectedUserId: null });
+
+    // Handle signout: disconnect Stream client and redirect
+    useEffect(() => {
+      if (status === "unauthenticated") {
+        if (client) {
+          client.disconnectUser().catch(console.error);
+          setClient(null);
+          setChannel(null);
+          setChannels([]);
+          connectionRef.current = { isConnecting: false, connectedUserId: null };
+        }
+        router.push('/login');
+      }
+    }, [status]);
 
     // Manual client management with proper error handling
     useEffect(() => {

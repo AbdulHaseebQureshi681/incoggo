@@ -28,6 +28,9 @@ export async function POST(request) {
 
         const allMembers = Array.from(new Set([userId, ...memberIds]));
 
+        // Upsert the user in Stream Chat so they exist before channel operations
+        await chatClient.upsertUser({ id: userId, name: session.user.name || userId });
+
         // Create the channel with proper configuration for messaging type
         const channel = chatClient.channel(channelType, channelId, {
             name: channelName,
@@ -36,20 +39,14 @@ export async function POST(request) {
             ...channelData,
         });
 
-        // Create the channel first
-        await channel.create();
+        // Use watch() to create or join the channel
+        // If channel doesn't exist: creates it with the members listed above
+        // If channel exists: watches it (server-side client has permission)
+        await channel.watch();
         
-        // For messaging channels, ensure all members are properly added
-        if (allMembers.length > 1) {
-            try {
-                await channel.addMembers(allMembers, {
-                    hide_history: false, // Allow members to see message history
-                });
-            } catch (addMemberError) {
-                // If adding members fails, it might be because they're already members
-                console.log("Note: Members might already be in channel or have access:", addMemberError?.message);
-            }
-        }
+        // Always add members — ensures user is added even if channel already existed
+        // Server-side client can addMembers without permission issues
+        await channel.addMembers(allMembers);
 
         return NextResponse.json({
             success: true,

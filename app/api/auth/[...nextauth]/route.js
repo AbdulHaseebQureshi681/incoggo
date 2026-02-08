@@ -20,6 +20,9 @@ export const authOptions = {
           access_type: "offline",
           response_type: "code"
         }
+      },
+      httpOptions: {
+        timeout: 30000,
       }
     }),
   ],
@@ -38,17 +41,12 @@ export const authOptions = {
         }
         await connectDb()
         let currentUser = await User.findOne({ email: user.email })
-        const providerImage = user?.image || profile?.avatar_url || ""
         if (!currentUser) {
           const newUser = await User.create({
             email: user.email,
             username: user.email.split("@")[0],
-            profileImage: providerImage,
           })
           currentUser = newUser
-        } else if (!currentUser.profileImage && providerImage) {
-          currentUser.profileImage = providerImage
-          await currentUser.save()
         }
         // if(!currentUser.onboarded){
         //   return "/dashboard";
@@ -59,7 +57,7 @@ export const authOptions = {
         const streamUser = {
           id: currentUser._id.toString(),
           name: currentUser.name || user.name || currentUser.username,
-          image: currentUser.profileImage || providerImage,
+          image: currentUser.profileImage || "",
           role: 'admin' // Use admin role for full permissions
         };
         
@@ -107,7 +105,7 @@ export const authOptions = {
       const currentUser = await User.findOne({ email: session.user.email })
 
       if (currentUser) {
-        currentUser.name = user.name
+        currentUser.name = user.username
         currentUser.email = user.email
         currentUser.username = user.username
         currentUser.profileImage = user.profileImage

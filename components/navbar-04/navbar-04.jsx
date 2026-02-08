@@ -27,12 +27,12 @@ const Navbar04Page = ({ isSticky = true }) => {
               <Button className={"cursor-pointer"} title="LogOut" variant="outline" onClick={() => signOut()}>
                 <LogOut strokeWidth={2.25} />
               </Button>
-              <Avatar title="Profile" className="h-10 w-10 sm:h-12 sm:w-12">
-                <Link href={`/${session.user.username}`}>
-                  <AvatarImage src={session.user.image} alt={session.user.name} />
-                  <AvatarFallback>{session.user.name?.charAt(0).toUpperCase()}</AvatarFallback>
-                </Link>
-              </Avatar>
+              <Link href={`/${session.user.username}`}>
+                <Avatar title="Profile" className="h-10 w-10 sm:h-12 sm:w-12 cursor-pointer">
+                  <AvatarImage src={session.user.profileImage || session.user.image} alt={session.user.name} />
+                  <AvatarFallback className="text-lg font-semibold">{session.user.username?.charAt(0).toUpperCase() || session.user.name?.charAt(0).toUpperCase()}</AvatarFallback>
+                </Avatar>
+              </Link>
             </div>
             ) :
           

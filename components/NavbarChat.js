@@ -8,9 +8,14 @@ import Image from "next/image";
 import { Logo } from "@/components/navbar-04/logo";
 import { LogOut } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 const NavbarChat = ({ isSticky = false }) => {
  
   const { data: session } = useSession();
+  const router = useRouter();
+  const handleSignOut = async () => {
+    await signOut({ redirect: true, callbackUrl: '/login' });
+  }
 
   return (
     <>
@@ -23,7 +28,7 @@ const NavbarChat = ({ isSticky = false }) => {
           <div className="flex items-center gap-1 sm:gap-3">
             <ThemeToggle />
             {session?.user ? (<div className="flex items-center gap-1 sm:gap-2">
-              <Button className={"cursor-pointer h-8 rounded-full"} title="LogOut" variant="outline" onClick={() => signOut()}>
+              <Button className={"cursor-pointer h-8 rounded-full"} title="LogOut" variant="outline" onClick={() => handleSignOut()}>
                 <LogOut strokeWidth={2.25} />
               </Button>
              

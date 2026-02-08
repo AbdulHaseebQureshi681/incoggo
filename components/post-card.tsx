@@ -110,7 +110,7 @@ export function PostCard({
           </Avatar>
           <div className="flex-1">
             <p className="font-semibold">{author.name}</p>
-            <p className="text-sm">@{author.handle}</p>
+            {/* <p className="text-sm">@{author.handle}</p> */}
           </div>
           <span className="text-xs">{timestamp}</span>
         </div>
