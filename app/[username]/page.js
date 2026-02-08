@@ -6,6 +6,8 @@ import { useAuthStore } from '@/store/dashboardHandler'
 import { useParams } from 'next/navigation'
 import { PostCard } from '@/components/post-card'
 import { motion } from 'framer-motion'
+import { InlineSpinner } from '@/components/LoadingSpinner'
+
 export default function Page({ params }) {
   const { username } = useParams()
   const {getUser, requestedUser, getPosts, posts} = useAuthStore()
@@ -19,6 +21,11 @@ export default function Page({ params }) {
     }
 
   }, [username, getUser, getPosts])
+
+  if (!requestedUser) {
+    return <InlineSpinner text={`Loading ${decodeURIComponent(username)}'s profile...`} size="default" />;
+  }
+
   return (
     <>
       <DynamicUserMain requestedUser={requestedUser} />

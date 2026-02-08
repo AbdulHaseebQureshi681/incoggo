@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import AddChannelForm from '@/components/AddChannelForm';
 import {Menu, X} from 'lucide-react';
 import NavbarChat from '@/components/NavbarChat';
+import LoadingSpinner from '@/components/LoadingSpinner';
 // your Stream app information
 
 export default function Page() {
@@ -232,18 +233,18 @@ export default function Page() {
     }, [isOpen]);
   
     if (status === "loading") {
-      return <div>Loading session...</div>;
+      return <LoadingSpinner text="Loading session..." />;
     }
 
     if (status === "unauthenticated") {
-      return <div>Please sign in to access chat.</div>;
+      return <LoadingSpinner text="Redirecting to login..." />;
     }
 
     if (!userId || !userToken || !apiKey) {
-      return <div>Loading chat configuration...</div>;
+      return <LoadingSpinner text="Connecting to chat..." />;
     }
 
-    if (!client || !channel) return <div>Loading chat...</div>;
+    if (!client || !channel) return <LoadingSpinner text="Setting up chat..." />;
   
     const ChannelSort = { last_message_at: -1 };
     const ChannelFilters = {

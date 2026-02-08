@@ -32,6 +32,10 @@ export const authOptions = {
   callbacks: {
     async signIn({ user, account, profile }) {
       try {
+        if(!user.email.split("@")[1] === "students.au.edu.pk"){
+          console.log("Unauthorized email domain");
+          return false
+        }
         await connectDb()
         let currentUser = await User.findOne({ email: user.email })
         const providerImage = user?.image || profile?.avatar_url || ""

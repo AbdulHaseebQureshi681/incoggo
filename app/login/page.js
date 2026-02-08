@@ -2,9 +2,10 @@
 import { useEffect, useState } from 'react'
 import { useSession, signIn, signOut } from "next-auth/react"
 import { useRouter, useSearchParams } from 'next/navigation'
+import LoadingSpinner from '@/components/LoadingSpinner'
 
 const Login = () => {
-    const { data: session } = useSession()
+    const { data: session, status } = useSession()
     const router = useRouter()
     const searchParams = useSearchParams()
     const [error, setError] = useState(null)
@@ -21,6 +22,10 @@ const Login = () => {
             router.push("/onboarding")
         }
     }, [session, router])
+
+    if (status === "loading") {
+        return <LoadingSpinner text="Checking session..." />;
+    }
     
     return (<>
     <div className=' justify-center items-center text-white py-20 flex flex-col'>

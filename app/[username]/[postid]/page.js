@@ -8,7 +8,7 @@ import { useParams } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 import dynamic from 'next/dynamic'
 import { useCommentsStore } from "@/store/commentsHandler"
-import { get } from 'mongoose'
+import { InlineSpinner } from '@/components/LoadingSpinner'
 const CommentTemp = dynamic(() => import('@/components/CommentTemp'), { ssr: false })
 const PostPage = () => {
   const {getCommentsLength,  commentsLengthByPostId } = useCommentsStore()
@@ -28,6 +28,11 @@ const PostPage = () => {
       }
 
     }, [postid, getPost])
+
+  if (!post) {
+    return <InlineSpinner text="Loading post..." size="default" />;
+  }
+
   return (
     <div className="min-h-screenpy-8">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">

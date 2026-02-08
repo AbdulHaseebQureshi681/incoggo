@@ -6,9 +6,11 @@ import { useSession } from "next-auth/react";
 import { useAuthStore } from "@/store/dashboardHandler";
 import { toast } from "react-hot-toast";
 import { Toaster } from "react-hot-toast";
+import LoadingSpinner from "@/components/LoadingSpinner";
+
 const Upload = () => {
     const [filePreview, setFilePreview] = useState(null);
-    const { data: session } = useSession();
+    const { data: session, status } = useSession();
     const { register, handleSubmit, formState: { errors }, reset } = useForm(
       {
       defaultValues: {
@@ -41,6 +43,11 @@ const Upload = () => {
           reader.readAsDataURL(file);
         }
       };
+
+  if (status === "loading") {
+    return <LoadingSpinner text="Loading..." />;
+  }
+
   return (
     <div className="min-h-[calc(100vh-4rem)] w-full bg-gradient-to-br from-[#0b0225] via-[#070512] to-[#02010a] flex items-center justify-center px-4 py-12">
       <motion.div
