@@ -15,11 +15,18 @@ export async function GET(_req, { params }) {
     await connectDb();
     const decoded = decodeURIComponent(username || '').trim();
     const escaped = decoded.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    // Resolve username to the user's ObjectId first
-    const user = await User.findOne(
+    // Resolve user by username first, then fall back to name
+    let user = await User.findOne(
       { username: { $regex: `^${escaped}$`, $options: 'i' } },
       { _id: 1 }
     ).lean();
+
+    if (!user) {
+      user = await User.findOne(
+        { name: { $regex: `^${escaped}$`, $options: 'i' } },
+        { _id: 1 }
+      ).lean();
+    }
 
     if (!user) {
       // Return empty posts array if user doesn't exist

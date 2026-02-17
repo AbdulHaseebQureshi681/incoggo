@@ -93,7 +93,7 @@ export function PostFeed() {
                 
                 author={{
                   name: post.userDetails?.name || post.user?.name || 'Anonymous',
-                  handle: post.userDetails?.username || post.user?.username || 'unknown',
+                  handle: post.userDetails?.name || post.user?.name || 'Anonymous',
                   avatar: post.userDetails?.image || post.user?.image
                 }}
                 postId={post._id}

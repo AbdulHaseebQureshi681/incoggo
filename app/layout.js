@@ -33,11 +33,7 @@ export default function RootLayout({ children }) {
         >
             <SessionWrapper>
             <LayoutClientWrapper>
-              <div className="flex-1 from-background via-muted/50 to-primary/10">
                 {children}
-              </div>
-      
-              
             </LayoutClientWrapper>
           </SessionWrapper>
         </ThemeProvider>

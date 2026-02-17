@@ -30,7 +30,7 @@ const Navbar04Page = ({ isSticky = true }) => {
               <Link href={`/${session.user.username}`}>
                 <Avatar title="Profile" className="h-10 w-10 sm:h-12 sm:w-12 cursor-pointer">
                   <AvatarImage src={session.user.profileImage || session.user.image} alt={session.user.name} />
-                  <AvatarFallback className="text-lg font-semibold">{session.user.username?.charAt(0).toUpperCase() || session.user.name?.charAt(0).toUpperCase()}</AvatarFallback>
+                  <AvatarFallback className="text-lg font-semibold">{session.user.name?.charAt(0).toUpperCase() || "?"}</AvatarFallback>
                 </Avatar>
               </Link>
             </div>
@@ -53,7 +53,7 @@ const Navbar04Page = ({ isSticky = true }) => {
       
       {/* Only add spacer if navbar is sticky */}
       {isSticky && (
-        <div className="h-24 w-full"></div>
+        <div className="h-28 w-full"></div>
       )}
     </>
   );

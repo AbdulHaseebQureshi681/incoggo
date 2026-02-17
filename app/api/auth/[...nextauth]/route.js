@@ -35,8 +35,9 @@ export const authOptions = {
   callbacks: {
     async signIn({ user, account, profile }) {
       try {
-        if(!user.email.split("@")[1] === "students.au.edu.pk"){
-          console.log("Unauthorized email domain");
+        const emailDomain = user.email.split("@")[1];
+        if(emailDomain !== "students.au.edu.pk"){
+          console.log("Unauthorized email domain:", emailDomain);
           return false
         }
         await connectDb()
@@ -56,9 +57,9 @@ export const authOptions = {
         // Create or update user in StreamChat
         const streamUser = {
           id: currentUser._id.toString(),
-          name: currentUser.name || user.name || currentUser.username,
+          name: currentUser.name || currentUser.username,
           image: currentUser.profileImage || "",
-          role: 'admin' // Use admin role for full permissions
+          role: 'admin'
         };
         
         // Upsert user in StreamChat to ensure they exist
@@ -90,7 +91,7 @@ export const authOptions = {
 
       if (currentUser) {
         session.user.name = currentUser.name || session.user.name
-        session.user.username = currentUser.username
+        session.user.username = currentUser.name || currentUser.username
         session.user.profileImage = currentUser.profileImage
         session.user.bannerImage = currentUser.bannerImage
         session.user.bio = currentUser.bio

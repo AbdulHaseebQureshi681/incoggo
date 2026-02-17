@@ -29,7 +29,7 @@ export const GET = async (req, { params }) => {
           text: c.text,
           user: c.user ? {
             _id: String(c.user._id),
-            name: c.user.username || c.user.name || 'User',
+            name: c.user.name || c.user.username || 'User',
             image: c.user.profileImage || c.user.image || 'https://picsum.photos/200'
           } : null,
           parentComId: safeParentComId || null,

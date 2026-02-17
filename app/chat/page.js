@@ -314,7 +314,7 @@ export default function Page() {
   
     return(
 
-      <>
+      <div className="chat-page-wrapper">
     <NavbarChat />
     <Chat client={client} theme={theme === 'dark' ? 'str-chat__theme-dark' : 'str-chat__theme-light'} >
       <div className="str-chat__main-layout">
@@ -386,6 +386,6 @@ export default function Page() {
          </div>
  
       </Chat>
-              </>
+              </div>
             )
       }

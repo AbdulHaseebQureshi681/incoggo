@@ -30,7 +30,7 @@ export default function Page({ params }) {
     <>
       <DynamicUserMain requestedUser={requestedUser} />
       <div className="recentpost flex justify-center items-center font-bold text-xl sm:text-2xl text-center px-4">
-        Recent posts by {username}
+        Recent posts by {requestedUser?.name || 'Anonymous'}
       </div>
      
       {posts?.length > 0 ? posts?.map((post , index) => (

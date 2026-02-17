@@ -14,7 +14,8 @@ export async function GET(_req, { params }) {
     await connectDb();
     const decoded = decodeURIComponent(username || '').trim();
     const escaped = decoded.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const user = await User.findOne(
+    // Search by username first, then fall back to name
+    let user = await User.findOne(
       { username: { $regex: `^${escaped}$`, $options: 'i' } },
       {
         _id: 0,
@@ -26,6 +27,21 @@ export async function GET(_req, { params }) {
         email: 1,
       }
     ).lean();
+
+    if (!user) {
+      user = await User.findOne(
+        { name: { $regex: `^${escaped}$`, $options: 'i' } },
+        {
+          _id: 0,
+          username: 1,
+          name: 1,
+          bio: 1,
+          profileImage: 1,
+          bannerImage: 1,
+          email: 1,
+        }
+      ).lean();
+    }
 
     if (!user) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });

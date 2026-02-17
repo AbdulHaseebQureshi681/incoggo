@@ -33,17 +33,11 @@
   }
 }
 
-html,
-body,
-#root {
-  height: 100%;
-}
-body {
-  margin: 0;
-}
-#root {
+/* Scoped to chat page only — these styles should NOT be global */
+.chat-page-wrapper {
+  height: 100vh;
   display: flex;
-  height: 100%; /* Ensure #root takes full height */
+  flex-direction: column;
 }
 
 .str-chat__main-layout {
@@ -66,10 +60,6 @@ body {
   min-height: 0 !important;
   overflow-y: auto !important;
 }
-.str-chat__main-layout {
-  height: 95vh;
-}
-
 /* .str-chat__channel-list{
   @media screen and (max-width: 600px) {
     display: none;

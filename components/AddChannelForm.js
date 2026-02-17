@@ -202,9 +202,8 @@ const fetchUsers = async () => {
                       .filter(user => 
                         // Exclude current user from the list
                         user._id !== currentUserId &&
-                        // Filter by search query
-                        (user.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                        user.username?.toLowerCase().includes(searchQuery.toLowerCase())) &&
+                        // Filter by search query (search by name only)
+                        (user.name?.toLowerCase().includes(searchQuery.toLowerCase())) &&
                         // Exclude already selected users
                         !selectedMembers.some(selected => selected._id === user._id)
                       )

@@ -110,7 +110,7 @@ const onDeleteAction = async(data) => {
           currentUserId: user?.id || user?.sub || user?._id || 'guest',
           currentUserImg: user?.image || 'https://picsum.photos/200',
           currentUserProfile: user?.image || 'https://picsum.photos/200',
-          currentUserFullName: user?.username || user?.name || 'Guest User'
+          currentUserFullName: user?.name || 'Guest User'
         }}
         // Form Styling
         formStyle={{

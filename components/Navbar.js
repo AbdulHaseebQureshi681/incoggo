@@ -73,7 +73,7 @@ const Navbar = () => {
               </li>
               <li>
                 <Link
-                  href={`/${session?.user?.username}`}
+                  href={`/${session?.user?.name || session?.user?.username}`}
                   className="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white"
                 >
                   Your Page

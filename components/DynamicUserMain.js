@@ -24,7 +24,7 @@ const DynamicUserMain = ({requestedUser}) => {
     </div>
     </div>
     <div className="flex flex-col gap-2 justify-center items-center my-16">
-    <div className=' text-3xl font-bold'>{requestedUser?.username.replaceAll("%20", " ")}</div>
+    <div className=' text-3xl font-bold'>{requestedUser?.name || 'Anonymous'}</div>
     <div  >{requestedUser?.bio}</div>
    
     </div>
