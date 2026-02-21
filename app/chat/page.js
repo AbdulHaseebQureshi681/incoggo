@@ -27,7 +27,7 @@ export default function Page() {
 
     const apiKey = process.env.NEXT_PUBLIC_STREAM_KEY;
     const userId = session?.user?.id || session?.user?._id;
-    const userName = session?.user?.name || 'Anonymous';
+    const userName = session?.user?.username || session?.user?.name || 'Anonymous';
     const userToken = session?.user?.streamChatToken;
     const [channel, setChannel] = useState(null);
     const [client, setClient] = useState(null);

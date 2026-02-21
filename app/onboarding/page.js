@@ -169,6 +169,9 @@ const Onboarding = () => {
       // Mark user as onboarded
       await updateOnboarded(data.email || session?.user?.email);
 
+      // Update the Stream Chat user so it uses the onboarding username
+      await fetch('/api/chat/update-user', { method: 'POST' });
+
       // Create/join department channel with user as member
       const currentUserId = session?.user?.id || session?.user?._id;
       
