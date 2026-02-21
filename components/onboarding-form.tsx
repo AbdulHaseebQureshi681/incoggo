@@ -91,7 +91,7 @@ export default function OnboardingForm({ onComplete }: OnboardingFormProps) {
     <div className="w-full max-w-md mx-auto">
       <div className="mb-8 text-center">
         <h1 className="text-4xl font-bold text-foreground mb-2 text-balance">Create Your Profile</h1>
-        <p className="text-muted-foreground text-base">Let's get you started with your community account</p>
+        <p className="text-muted-foreground text-base">Let&apos;s get you started with your community account</p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6 bg-card p-8 rounded-2xl border border-border shadow-sm">
@@ -121,7 +121,7 @@ export default function OnboardingForm({ onComplete }: OnboardingFormProps) {
             required
             className="w-full px-4 py-3 bg-background border border-input rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
           />
-          <p className="text-xs text-muted-foreground">Random anonymous username. Click "Generate" to get a new one.</p>
+          <p className="text-xs text-muted-foreground">Random anonymous username. Click &quot;Generate&quot; to get a new one.</p>
         </div>
 
         {/* Bio Field */}

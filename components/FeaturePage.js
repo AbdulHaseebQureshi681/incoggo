@@ -15,7 +15,7 @@ const Feature16 = () => {
             </span>
             <h3 className="mb-2 text-xl font-medium">Anonymous Freedom</h3>
             <p className="leading-7 text-muted-foreground">
-              Say what's on your mind without filters or judgment. Stay real, stay safe—your identity stays hidden. 
+              Say what&apos;s on your mind without filters or judgment. Stay real, stay safe—your identity stays hidden. 
             </p>
           </div>
           <div className="rounded-lg bg-accent p-5">

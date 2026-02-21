@@ -1,13 +1,14 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
     images: {
-        domains: [
-            'media1.giphy.com',
-            'i.ibb.co',
-            'avatars.githubusercontent.com',
-            'lh3.googleusercontent.com'
+        remotePatterns: [
+            {
+                protocol: 'https',
+                hostname: '**',
+            },
         ],
     },
+    serverExternalPackages: ['mongoose'],
 };
 
 export default nextConfig;
