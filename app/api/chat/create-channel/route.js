@@ -2,6 +2,8 @@ import { getServerSession } from "next-auth/next";
 import { NextResponse } from "next/server";
 import { StreamChat } from "stream-chat";
 import { authOptions } from "@/lib/auth";
+import connectDb from "@/db/connectDb";
+import User from "@/models/User";
 
 export async function POST(request) {
     try {
@@ -28,8 +30,13 @@ export async function POST(request) {
 
         const allMembers = Array.from(new Set([userId, ...memberIds]));
 
-        // Upsert the user in Stream Chat so they exist before channel operations
-        await chatClient.upsertUser({ id: userId, name: session.user.name || userId });
+        // Read the LATEST username from the database, not the (possibly stale) session
+        await connectDb();
+        const dbUser = await User.findById(userId);
+        const displayName = dbUser?.username || dbUser?.name || session.user.name || userId;
+
+        // Upsert the user in Stream Chat with the latest DB username
+        await chatClient.upsertUser({ id: userId, name: displayName, image: dbUser?.profileImage || "" });
 
         // Create the channel with proper configuration for messaging type
         const channel = chatClient.channel(channelType, channelId, {

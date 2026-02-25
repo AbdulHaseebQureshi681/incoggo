@@ -27,11 +27,11 @@ export default function Page() {
 
     const apiKey = process.env.NEXT_PUBLIC_STREAM_KEY;
     const userId = session?.user?.id || session?.user?._id;
-    const userName = session?.user?.username || session?.user?.name || 'Anonymous';
     const userToken = session?.user?.streamChatToken;
     const [channel, setChannel] = useState(null);
     const [client, setClient] = useState(null);
     const [channels, setChannels] = useState([]); // Track all user channels
+    const [resolvedUserName, setResolvedUserName] = useState(null);
     
     // Use a ref to track connection state to prevent multiple connections
     const connectionRef = useRef({ isConnecting: false, connectedUserId: null });
@@ -79,6 +79,22 @@ export default function Page() {
       async function setupClient() {
         try {
           console.log("Setting up StreamChat client for user:", userId);
+
+          // Fetch the latest username from the DB via the update-user API
+          // This also upserts the Stream Chat user server-side with the correct name
+          let latestName = session?.user?.username || session?.user?.name || 'Anonymous';
+          try {
+            const res = await fetch('/api/chat/update-user', { method: 'POST' });
+            if (res.ok) {
+              const data = await res.json();
+              if (data?.user?.name) {
+                latestName = data.user.name;
+              }
+            }
+          } catch (e) {
+            console.warn("Failed to fetch latest username, using session value:", e);
+          }
+          setResolvedUserName(latestName);
           
           // Try to reuse existing client instance if possible
           let streamClient = client;
@@ -101,7 +117,7 @@ export default function Page() {
             await streamClient.connectUser(
               { 
                 id: userId, 
-                name: userName,
+                name: latestName,
                 role: 'admin'
               },
               userToken,
@@ -182,7 +198,7 @@ export default function Page() {
             const fallbackClient = StreamChat.getInstance(apiKey);
             
             if (!fallbackClient.user) {
-              await fallbackClient.connectUser({ id: userId, name: userName }, userToken);
+              await fallbackClient.connectUser({ id: userId, name: resolvedUserName || 'Anonymous' }, userToken);
             }
             
             if (!isMounted) return;
@@ -221,7 +237,7 @@ export default function Page() {
         }
         connectionRef.current.isConnecting = false;
       };
-    }, [apiKey, userToken, userId, userName, status]);
+    }, [apiKey, userToken, userId, status]);
 
     const onAddChannel = async ()=>{
       const channelData = {
