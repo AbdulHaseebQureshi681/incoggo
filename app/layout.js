@@ -6,6 +6,7 @@ import ConditionalNavbar from "@/components/navbar-04/conditional-navbar";
 import { ThemeProvider } from "@/components/theme-provider";
 import Footer05Page from "@/components/footer-05/footer-05";
 import LayoutClientWrapper from "@/components/LayoutClientWrapper";
+import OnboardWrapper from "@/components/OnboardWrapper";
 
 const geistSans = localFont({
   src: "../node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2",
@@ -36,7 +37,9 @@ export default function RootLayout({ children }) {
         >
             <SessionWrapper>
             <LayoutClientWrapper>
+              <OnboardWrapper>
                 {children}
+              </OnboardWrapper>
             </LayoutClientWrapper>
           </SessionWrapper>
         </ThemeProvider>
