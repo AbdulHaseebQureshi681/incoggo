@@ -10,7 +10,7 @@ import useOnboardedStore from "@/store/onboarded";
 import {useChannelsStore} from "@/store/channels";
 
 const Onboarding = () => {
-  const { data: session, status } = useSession();
+  const { data: session, status, update: updateSession } = useSession();
   const { updateDashboard, updateUser, updatedUser } = useAuthStore();
   const router = useRouter();
   
@@ -236,6 +236,9 @@ const Onboarding = () => {
       
       // Fetch updated user data
       await updateUser(data.email);
+
+      // Refresh the NextAuth session so it picks up the new username from DB
+      await updateSession();
       
       toast.success("Profile updated successfully");
       
