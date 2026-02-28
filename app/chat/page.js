@@ -1,6 +1,7 @@
 "use client"
 import { User, Channel as StreamChannel } from 'stream-chat';
-import { useCreateChatClient, Chat, Channel, ChannelHeader, MessageInput, ChannelList, MessageList, Thread, Window, ChannelSearch, InfiniteScroll, EmojiPicker} from 'stream-chat-react';
+import { useCreateChatClient, Chat, Channel, ChannelHeader, MessageInput, ChannelList, MessageList, Thread, Window, ChannelSearch, InfiniteScroll} from 'stream-chat-react';
+import { EmojiPicker } from 'stream-chat-react/emojis';
 import { useState , useEffect, useRef } from 'react';
 import 'stream-chat-react/dist/css/v2/index.css';
 import { useSession } from 'next-auth/react';
@@ -414,7 +415,7 @@ export default function Page() {
               messageLimit={50} // Number of messages to load initially
               threadListMessageLimit={20} // Messages in thread view
             />
-            <MessageInput />
+            <MessageInput  />
           </Window>
           <Thread />
         </Channel>
