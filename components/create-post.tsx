@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Textarea } from "@/components/ui/textarea"
 import { Separator } from "@/components/ui/separator"
-import { ImageIcon, SmileIcon, MapPinIcon, UsersIcon, VideoIcon, CalendarIcon } from "lucide-react"
+import { ImageIcon, SmileIcon, MapPinIcon, UsersIcon, VideoIcon, CalendarIcon, Loader2 } from "lucide-react"
 import { useSession } from "next-auth/react"
 import { useForm } from "react-hook-form"
 import { toast } from "react-hot-toast";
@@ -18,6 +18,7 @@ export function CreatePost() {
   const [filePreview, setFilePreview] = useState<string | null>(null);
   const [videoPreview, setVideoPreview] = useState<string | null>(null);
   const [mediaType, setMediaType] = useState<'image' | 'video' | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
     const { data: session } = useSession();
     const { register, handleSubmit, formState: { errors }, reset, watch } = useForm({
       defaultValues: {
@@ -54,6 +55,8 @@ export function CreatePost() {
     
     const onSubmit = async (data: any) => {
         const { content, file, video } = data;
+        setIsSubmitting(true);
+
         console.log("Form data:", data); // Debug log
         console.log("Session:", session); // Debug log
         console.log("File:", file); // Debug log
@@ -65,11 +68,13 @@ export function CreatePost() {
         // Validation
         if (!content?.trim()) {
             toast.error("Please write some content");
+            setIsSubmitting(false);
             return;
         }
         
         if (!user) {
             toast.error("User not found. Please log in again.");
+            setIsSubmitting(false);
             return;
         }
 
@@ -98,6 +103,9 @@ export function CreatePost() {
             console.error("Upload error:", error);
             toast.error("Failed to upload post. Please try again.");
         }
+          finally {
+            setIsSubmitting(false);
+          }
     }
     
   return (
@@ -208,10 +216,14 @@ export function CreatePost() {
 
                   <Button
                     onClick={handleSubmit(onSubmit)}
-                    disabled={!watchedContent?.trim()}
+                    disabled={!watchedContent?.trim() || isSubmitting}
                     className="w-full h-12 bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 text-primary-foreground font-semibold text-base shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    Share Post
+                    {isSubmitting ? (
+                      <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Sharing...</>
+                    ) : (
+                      "Share Post"
+                    )}
                   </Button>
                 </div>
               )}
@@ -219,8 +231,10 @@ export function CreatePost() {
               {!isExpanded && watchedContent && (
                 <Button
                     onClick={handleSubmit(onSubmit)}
+                    disabled={!watchedContent?.trim() || isSubmitting} 
                     className="bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 text-primary-foreground font-semibold px-8 h-10 shadow-md hover:shadow-lg transition-all duration-300"
                 >
+                  {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   Share
                 </Button>
               )}
