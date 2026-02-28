@@ -1,6 +1,6 @@
 "use client"
 import { User, Channel as StreamChannel } from 'stream-chat';
-import { useCreateChatClient, Chat, Channel, ChannelHeader, MessageInput, ChannelList, MessageList, Thread, Window, ChannelSearch, InfiniteScroll} from 'stream-chat-react';
+import { useCreateChatClient, Chat, Channel, ChannelHeader, MessageInput, ChannelList, MessageList, Thread, Window, ChannelSearch, InfiniteScroll, EmojiPicker} from 'stream-chat-react';
 import { useState , useEffect, useRef } from 'react';
 import 'stream-chat-react/dist/css/v2/index.css';
 import { useSession } from 'next-auth/react';
@@ -15,7 +15,11 @@ import {Menu, X} from 'lucide-react';
 import NavbarChat from '@/components/NavbarChat';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { useRouter } from 'next/navigation';
+import data from '@emoji-mart/data';
+import { init, SearchIndex } from 'emoji-mart';
 // your Stream app information
+
+init({ data });
 
 export default function Page() {
     const [showAddChannelForm, setShowAddChannelForm] = useState(false);
@@ -35,6 +39,21 @@ export default function Page() {
     
     // Use a ref to track connection state to prevent multiple connections
     const connectionRef = useRef({ isConnecting: false, connectedUserId: null });
+
+    // Set real viewport height for mobile browsers (accounts for address bar/status bar)
+    useEffect(() => {
+      function setVh() {
+        document.documentElement.style.setProperty('--vh', `${window.innerHeight * 0.01}px`);
+      }
+      setVh();
+      window.addEventListener('resize', setVh);
+      // Also listen for orientation change and visual viewport resize on mobile
+      window.visualViewport?.addEventListener('resize', setVh);
+      return () => {
+        window.removeEventListener('resize', setVh);
+        window.visualViewport?.removeEventListener('resize', setVh);
+      };
+    }, []);
 
     // Handle signout: disconnect Stream client and redirect
     useEffect(() => {
@@ -386,7 +405,7 @@ export default function Page() {
         
 
 
-        <Channel >
+        <Channel EmojiPicker={EmojiPicker} emojiSearchIndex={SearchIndex}>
             <Button className="block md:hidden absolute top-4 right-4 z-80" onClick={() => setIsOpen(!isOpen)}> {isOpen ? <X size={28} /> : <Menu size={28} />} </Button>
 
           <Window>

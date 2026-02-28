@@ -35,10 +35,15 @@
 
 /* Scoped to chat page only — these styles should NOT be global */
 .chat-page-wrapper {
-  height: 100dvh; /* Use dynamic viewport height for mobile browsers */
+  /* Use JS-set --vh if available, fall back to dvh, then vh */
+  height: calc(var(--vh, 1dvh) * 100);
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  /* Prevent iOS bounce scroll */
+  overscroll-behavior: none;
+  position: fixed;
+  inset: 0;
 }
 
 .str-chat__main-layout {
