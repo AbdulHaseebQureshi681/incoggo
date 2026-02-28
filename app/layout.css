@@ -35,30 +35,57 @@
 
 /* Scoped to chat page only — these styles should NOT be global */
 .chat-page-wrapper {
-  height: 100vh;
+  height: 100dvh; /* Use dynamic viewport height for mobile browsers */
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .str-chat__main-layout {
   display: flex;
   flex-grow: 1;
-  height: 80%;
+  min-height: 0; /* Critical: allows flex children to shrink below content size */
+  overflow: hidden;
 }
 
-
-
 .str-chat__channel {
-  flex-grow: 1; /* Allow channel to take up remaining space */
-  width: auto; /* Override previous fixed width */
+  flex-grow: 1;
+  width: auto;
+  min-height: 0; /* Allow shrinking */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Force the Window to be a flex column that fills available space */
+.str-chat__channel .str-chat__container {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Message list: scrolls internally, takes all remaining space */
+.str-chat__channel .str-chat__message-list-scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto !important;
 }
 
 .str-chat__window .str-chat__message-list {
-  flex: 1 !important;
-  height: auto !important;
-  max-height: none !important;
+  flex: 1 1 0 !important;
   min-height: 0 !important;
+  max-height: none !important;
+  height: auto !important;
   overflow-y: auto !important;
+}
+
+/* Message input: always pinned at the bottom, never shrinks or scrolls away */
+.str-chat__message-input {
+  flex-shrink: 0;
+  position: relative;
+  z-index: 10;
 }
 /* .str-chat__channel-list{
   @media screen and (max-width: 600px) {
