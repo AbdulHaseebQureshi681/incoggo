@@ -31,7 +31,7 @@ const Onboarding = () => {
     defaultValues: {
       name:  '',
       email: updatedUser?.email || session?.user?.email || '',
-      username: updatedUser?.username || session?.user?.username || '',
+      username: '',
       bio: updatedUser?.bio || session?.user?.bio || ''
     }
   });
@@ -416,7 +416,7 @@ const handleBannerImageChange = (e) => {
                   Welcome to INCOGGO 👋
                 </h1>
                 <p className="text-muted-foreground text-sm md:text-base">
-                  Let&apos;s start by choosing your unique username. Make sure you keep it anonymous and avoid using personally identifiable information. You can always change it later in your profile settings.
+                  Let&apos;s start by choosing your unique username. Make sure you keep it anonymous and avoid using personally identifiable information.
                 </p>
               </div>
 
