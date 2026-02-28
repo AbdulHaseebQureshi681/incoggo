@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef, useCallback } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -29,7 +29,7 @@ const Onboarding = () => {
     getValues
   } = useForm({
     defaultValues: {
-      name: updatedUser?.name || session?.user?.name || '',
+      name:  '',
       email: updatedUser?.email || session?.user?.email || '',
       username: updatedUser?.username || session?.user?.username || '',
       bio: updatedUser?.bio || session?.user?.bio || ''
@@ -55,6 +55,7 @@ const Onboarding = () => {
     
     const username = `${randomAdj}${randomNoun}${randomNum}`;
     setValue('username', username);
+    checkUsernameAvailability(username);
   };
 
   // Fetch user data on component mount
@@ -82,6 +83,35 @@ const Onboarding = () => {
   const [bannerPreview, setBannerPreview] = useState(null);
   const [bannerImgError, setBannerImgError] = useState(null);
   const [isPending, setIsPending] = useState(false);
+  
+  // Username availability check
+  const [usernameStatus, setUsernameStatus] = useState(null); // null | 'checking' | 'available' | 'taken'
+  const usernameCheckTimer = useRef(null);
+
+  const checkUsernameAvailability = useCallback((username) => {
+    // Clear any pending timer
+    if (usernameCheckTimer.current) clearTimeout(usernameCheckTimer.current);
+
+    // Reset if too short
+    if (!username || username.trim().length < 3) {
+      setUsernameStatus(null);
+      return;
+    }
+
+    setUsernameStatus('checking');
+
+    // Debounce: wait 500ms after the user stops typing
+    usernameCheckTimer.current = setTimeout(async () => {
+      try {
+        const email = session?.user?.email || '';
+        const res = await fetch(`/api/check-username?username=${encodeURIComponent(username.trim())}&email=${encodeURIComponent(email)}`);
+        const data = await res.json();
+        setUsernameStatus(data.available ? 'available' : 'taken');
+      } catch {
+        setUsernameStatus(null);
+      }
+    }, 500);
+  }, [session?.user?.email]);
 
   // Step navigation functions
   const nextStep = async () => {
@@ -90,6 +120,16 @@ const Onboarding = () => {
     
     if (currentStep === 1) {
       fieldsToValidate = ['username'];
+      
+      // Block if username is taken or still checking
+      if (usernameStatus === 'taken') {
+        toast.error("That username is already taken. Please choose another.");
+        return;
+      }
+      if (usernameStatus === 'checking') {
+        toast.error("Still checking username availability, please wait...");
+        return;
+      }
     } else if (currentStep === 2) {
       // Images are optional, just check for errors
       if (imgError || bannerImgError) {
@@ -373,7 +413,7 @@ const handleBannerImageChange = (e) => {
                   Welcome to INCOGGO 👋
                 </h1>
                 <p className="text-muted-foreground text-sm md:text-base">
-                  Let&apos;s start by choosing your unique username
+                  Let&apos;s start by choosing your unique username. Make sure you keep it anonymous and avoid using personally identifiable information. You can always change it later in your profile settings.
                 </p>
               </div>
 
@@ -398,13 +438,29 @@ const handleBannerImageChange = (e) => {
                       id="username"
                       type="text"
                       placeholder="Choose a unique username"
-                      className="flex h-12 w-full rounded-md border border-input bg-background px-4 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      className={`flex h-12 w-full rounded-md border px-4 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 bg-background ${
+                        usernameStatus === 'taken' ? 'border-destructive' : usernameStatus === 'available' ? 'border-green-500' : 'border-input'
+                      }`}
                       {...register("username", {
                         required: { value: true, message: "Username is required" },
                         maxLength: { value: 100, message: "Username must be at most 100 characters long" },
                         minLength: { value: 3, message: "Username must be at least 3 characters long" },
+                        onChange: (e) => checkUsernameAvailability(e.target.value),
                       })}
                     />
+                    {/* Username availability indicator */}
+                    {usernameStatus === 'checking' && (
+                      <p className="text-sm text-muted-foreground flex items-center gap-1">
+                        <span className="inline-block w-3 h-3 border-2 border-muted-foreground border-t-transparent rounded-full animate-spin" />
+                        Checking availability...
+                      </p>
+                    )}
+                    {usernameStatus === 'available' && (
+                      <p className="text-sm text-green-500 font-medium">✓ Username is available</p>
+                    )}
+                    {usernameStatus === 'taken' && (
+                      <p className="text-sm text-destructive font-medium">✗ Username is already taken</p>
+                    )}
                     {errors.username?.message && (
                       <p className="text-sm font-medium text-destructive">{errors.username.message}</p>
                     )}
