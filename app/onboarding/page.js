@@ -239,6 +239,9 @@ const Onboarding = () => {
 
       // Refresh the NextAuth session so it picks up the new username from DB
       await updateSession();
+
+      // Small delay to let SessionProvider propagate the refreshed session
+      await new Promise((r) => setTimeout(r, 500));
       
       toast.success("Profile updated successfully");
       
