@@ -56,13 +56,13 @@ export function PostFeed() {
     <div className="space-y-8 mx-2">
       {/* Refresh Button */}
 
-  <h2 className="text-white text-4xl font-semibold text-center mt-15">Feed</h2>
+  <h2 className="text-4xl font-semibold text-center mt-15">Feed</h2>
       <div className="flex justify-between items-center ml-auto sm:ml-50">
         <motion.button
           whileTap={{ scale: 0.95 }}
           onClick={refresh}
           disabled={refreshing}
-          className="flex items-center gap-2 px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-white/70 hover:text-white transition-colors disabled:opacity-50"
+          className="flex items-center gap-2 px-4 py-2 bg-secondary hover:bg-secondary/80 border border-border rounded-lg text-foreground transition-colors disabled:opacity-50"
         >
           <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
           <span className="text-sm">Refresh</span>
