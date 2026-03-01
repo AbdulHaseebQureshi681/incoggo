@@ -2,8 +2,8 @@ import { HatGlasses, GraduationCap, UsersRound } from "lucide-react";
 
 const Feature16 = () => {
   return (
-    <section className="py-32">
-      <div className="container text-center sm:text-left mx-auto w-[90%] sm:w-[100%]">
+    <section className="py-32 overflow-hidden">
+      <div className="container text-center sm:text-left mx-auto">
         <p className="mb-4 text-sm text-muted-foreground lg:text-base">
           OUR EDGE
         </p>

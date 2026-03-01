@@ -37,11 +37,11 @@ const Hero1 = ({
   }
 }) => {
   return (
-    <section className="py-10">
-      <div className="container mx-auto w-[90%] sm:w-[100%]">
-        <div className="grid items-center gap-8 lg:grid-cols-2">
+    <section className="py-10 overflow-hidden">
+      <div className="w-full px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col lg:flex-row items-center justify-between gap-8 max-w-7xl mx-auto">
           <div
-            className="flex flex-col items-center text-center lg:items-start lg:text-left">
+            className="flex flex-col items-center text-center lg:items-start lg:text-left w-full lg:w-1/2">
             {badge && (
               <Badge variant="outline">
                 {badge}
@@ -82,12 +82,17 @@ const Hero1 = ({
               )}
             </div>
           </div>
-          <Image
-            src="/logo.png"
-            alt={image.alt}
-            width={800}
-            height={600}
-            className=" w-[800px] h-[28rem] dark:invert rounded-md object-contain " />
+         
+            <div className="relative w-full max-w-[25rem]">
+              <Image
+                src="/logo.png"
+                alt={image.alt}
+                width={1000}
+                height={0}
+                className="h-auto dark:invert rounded-md object-contain"
+              />
+            </div>
+        
         </div>
       </div>
     </section>
