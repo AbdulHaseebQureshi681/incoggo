@@ -71,7 +71,7 @@ const PostPage = () => {
           <div className="p-6">
             {/* Title and Date */}
             <div className="mb-4">
-              <h4 className="text-2xl sm:text-3xl font-bold text-white mb-1">{post?.content || ''}</h4>
+              <h4 className="text-2xl sm:text-3xl font-bold mb-1">{post?.content || ''}</h4>
               <div className="text-sm text-gray-400">
                 {post?.createdAt ? (
                   <time dateTime={new Date(post.createdAt).toISOString()}>
