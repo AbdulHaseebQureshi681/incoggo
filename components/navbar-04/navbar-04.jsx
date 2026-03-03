@@ -30,7 +30,9 @@ const Navbar04Page = ({ isSticky = true }) => {
               </Button>
               <Link href={`/${session.user.username}`}>
                 <Avatar title="Profile" className="h-10 w-10 sm:h-12 sm:w-12 cursor-pointer">
-                  <AvatarImage src={session.user.profileImage || session.user.image} alt={session.user.name} />
+                  {session.user.profileImage && (
+                    <AvatarImage src={session.user.profileImage} alt={session.user.name} />
+                  )}
                   <AvatarFallback className="text-lg font-semibold">{session.user.name?.charAt(0).toUpperCase() || "?"}</AvatarFallback>
                 </Avatar>
               </Link>

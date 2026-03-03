@@ -114,13 +114,11 @@ export function CreatePost() {
         <CardContent className="px-6">
           <div className="flex items-start gap-4">
             <Avatar className="w-12 h-12 ring-2 ring-primary/20 ring-offset-2 ring-offset-background">
-              {session?.user?.image ? (
-                <AvatarImage src={session.user.image} alt={session.user.name || "User"} />
-              ) : (
-                <AvatarImage src="/diverse-user-avatars.png" alt="User" />
+              {session?.user?.profileImage && (
+                <AvatarImage src={session.user.profileImage} alt={session.user.name || "User"} />
               )}
               <AvatarFallback className="bg-gradient-to-br from-primary to-primary/80 text-primary-foreground font-bold text-lg">
-                {session?.user?.name ? session.user.name.charAt(0) : "U"}
+                {session?.user?.name?.charAt(0).toUpperCase() || "U"}
               </AvatarFallback>
             </Avatar>
 
