@@ -35,15 +35,18 @@ export default function VideoComp() {
                 <span>Platform Tutorial</span>
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-6">
+            <CardContent className="spacea-y-6">
               <div className="aspect-video rounded-xl relative overflow-hidden">
-                <iframe
-                  src="https://www.youtube.com/embed/dQw4w9WgXcQ"
-                  title="INCOGGO Platform Tutorial"
-                  className="w-full h-full"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
+                <video
+  className="w-full h-full rounded-xl"
+  controls
+>
+  <source
+    src="https://incoggovideos.s3.eu-north-1.amazonaws.com/videos/Incoggo.mp4"
+    type="video/mp4"
+  />
+  Your browser does not support the video tag.
+</video>
               </div>
 
               <div className="space-y-4">
