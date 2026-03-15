@@ -23,11 +23,16 @@ const geistMono = localFont({
 export const metadata = {
   title: "Incoggo",
   description: "An anonymous social media platform to share your thoughts freely.",
+  manifest: "/manifest.json",
 };
+
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+      </head>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen flex flex-col`}>
         <ThemeProvider
           attribute="class"
